@@ -306,5 +306,46 @@ function resetQuiz() {
 updateStats();
 renderQuiz();
 </script>
+<script>
+(function() {
+  const BANK_KEY = "wrong_questions_bank_v1";
+  const origSelect = window.selectOption;
+  if (typeof origSelect === "function") {
+    window.selectOption = function(qIdx, optIdx) {
+      const already = (typeof userAnswers !== "undefined" && userAnswers[qIdx] !== undefined);
+      origSelect(qIdx, optIdx);
+      if (!already && typeof QUIZ_DATA !== "undefined" && QUIZ_DATA[qIdx]) {
+        const item = QUIZ_DATA[qIdx];
+        if (optIdx !== item.ans) {
+          try {
+            const bank = JSON.parse(localStorage.getItem(BANK_KEY) || "[]");
+            const sKey = (typeof STORAGE_KEY !== "undefined") ? STORAGE_KEY : document.title;
+            const entryId = sKey + "_q_" + qIdx;
+            const entry = {
+              id: entryId,
+              setKey: sKey,
+              setTitle: document.title,
+              qNumber: qIdx + 1,
+              q: item.q,
+              options: item.options,
+              ans: item.ans,
+              exp: item.exp || "",
+              wrongChosen: optIdx,
+              retryChosen: undefined,
+              resolved: false
+            };
+            const existing = bank.findIndex(x => x.id === entryId);
+            if (existing >= 0) bank[existing] = entry;
+            else bank.push(entry);
+            localStorage.setItem(BANK_KEY, JSON.stringify(bank));
+          } catch (err) {
+            console.error("Wrong bank save error:", err);
+          }
+        }
+      }
+    };
+  }
+})();
+</script>
 </body>
 </html>
