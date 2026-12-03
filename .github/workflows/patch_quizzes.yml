@@ -1,0 +1,105 @@
+name: Patch Quiz HTML Files for Wrong Answer Bank
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main", "master" ]
+
+permissions:
+  contents: write
+
+jobs:
+  patch-quizzes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Inject wrong-answer tracker into quiz HTML files
+        run: |
+          python3 - <<'EOF'
+          import os
+
+          HOOK_CODE = '''<script>
+          (function() {
+            const BANK_KEY = "wrong_questions_bank_v1";
+            const origSelect = window.selectOption;
+            if (typeof origSelect === "function") {
+              window.selectOption = function(qIdx, optIdx) {
+                const already = (typeof userAnswers !== "undefined" && userAnswers[qIdx] !== undefined);
+                origSelect(qIdx, optIdx);
+                if (!already && typeof QUIZ_DATA !== "undefined" && QUIZ_DATA[qIdx]) {
+                  const item = QUIZ_DATA[qIdx];
+                  if (optIdx !== item.ans) {
+                    try {
+                      const bank = JSON.parse(localStorage.getItem(BANK_KEY) || "[]");
+                      const sKey = (typeof STORAGE_KEY !== "undefined") ? STORAGE_KEY : document.title;
+                      const entryId = sKey + "_q_" + qIdx;
+                      const entry = {
+                        id: entryId,
+                        setKey: sKey,
+                        setTitle: document.title,
+                        qNumber: qIdx + 1,
+                        q: item.q,
+                        options: item.options,
+                        ans: item.ans,
+                        exp: item.exp || "",
+                        wrongChosen: optIdx,
+                        retryChosen: undefined,
+                        resolved: false
+                      };
+                      const existing = bank.findIndex(x => x.id === entryId);
+                      if (existing >= 0) bank[existing] = entry;
+                      else bank.push(entry);
+                      localStorage.setItem(BANK_KEY, JSON.stringify(bank));
+                    } catch (err) {
+                      console.error("Wrong bank save error:", err);
+                    }
+                  }
+                }
+              };
+            }
+          })();
+          </script>
+          </body>'''
+
+          def read_any_text(path):
+              with open(path, "rb") as f:
+                  raw = f.read()
+              for enc in ("utf-8", "utf-8-sig", "cp1252", "latin1"):
+                  try:
+                      return raw.decode(enc)
+                  except UnicodeDecodeError:
+                      continue
+              return raw.decode("utf-8", errors="replace")
+
+          updated = 0
+          for root, _, files in os.walk("."):
+              if ".git" in root or ".github" in root:
+                  continue
+              for fname in files:
+                  if not fname.lower().endswith(".html"):
+                      continue
+                  if fname in ("index.html", "Wrong_Questions_Practice.html", "wrong_tracker_hook.html"):
+                      continue
+                  fpath = os.path.join(root, fname)
+                  text = read_any_text(fpath)
+                  if "wrong_questions_bank_v1" not in text and "</body>" in text:
+                      new_text = text.replace("</body>", HOOK_CODE, 1)
+                      with open(fpath, "w", encoding="utf-8") as f:
+                          f.write(new_text)
+                      updated += 1
+          print(f"Patched files: {updated}")
+          EOF
+
+      - name: Commit and push changes if any
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Auto-patch quiz HTML files with wrong answer bank hook"
+            git push
+          else
+            echo "No changes to commit."
+          fi
