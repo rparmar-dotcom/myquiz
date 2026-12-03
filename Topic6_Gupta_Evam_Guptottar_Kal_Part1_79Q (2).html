@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>गुप्त एवं गुप्तोत्तर काल (Part 1)</title>
+<style>
+  :root {
+    --primary: #78350f;
+    --primary-light: #b45309;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --correct-bg: #dcfce7;
+    --correct-border: #16a34a;
+    --wrong-bg: #fee2e2;
+    --wrong-border: #dc2626;
+    --accent: #2563eb;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { background-color: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 70px; }
+  header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: white;
+    padding: 16px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.14);
+  }
+  .header-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .nav-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .index-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    text-decoration: none;
+    padding: 7px 13px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    border: 1px solid rgba(255,255,255,0.35);
+  }
+  .index-btn:hover { background: rgba(255,255,255,0.3); }
+  .title-box h1 { font-size: 1.2rem; font-weight: 800; }
+  .title-box p { font-size: 0.85rem; opacity: 0.92; }
+  .stats-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    background: rgba(255,255,255,0.16);
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .stat-pill { padding: 2px 8px; border-radius: 6px; }
+  .stat-correct { background: #16a34a; color: #fff; }
+  .stat-wrong { background: #dc2626; color: #fff; }
+  .stat-score { background: #f59e0b; color: #111; }
+  .controls {
+    max-width: 960px;
+    margin: 18px auto 10px;
+    padding: 0 15px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .control-group { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  select, button {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    font-size: 0.9rem;
+    cursor: pointer;
+    background: white;
+    color: var(--text);
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  button.submit-btn {
+    background: #16a34a;
+    color: white;
+    border: none;
+  }
+  button.submit-btn:hover { background: #15803d; }
+  a.wrong-page-btn {
+    background: #dc2626;
+    color: white;
+    border: none;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 13px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+  a.wrong-page-btn:hover { background: #b91c1c; }
+  button.danger-btn {
+    background: #ef4444;
+    color: white;
+    border: none;
+  }
+  button.danger-btn:hover { background: #dc2626; }
+
+  .scorecard-box {
+    max-width: 960px;
+    margin: 14px auto 18px;
+    padding: 0 15px;
+    display: none;
+  }
+  .scorecard-box.show { display: block; }
+  .scorecard-inner {
+    background: linear-gradient(135deg, #ffffff, #f0f9ff);
+    border: 2px solid #2563eb;
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 8px 24px rgba(37,99,235,0.12);
+  }
+  .scorecard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #dbeafe;
+  }
+  .scorecard-header h2 { font-size: 1.25rem; color: #1e3a8a; font-weight: 800; }
+  .score-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .sc-item {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+  }
+  .sc-item strong { display: block; font-size: 1.3rem; color: #0f172a; }
+  .sc-item.good strong { color: #15803d; }
+  .sc-item.bad strong { color: #b91c1c; }
+  .sc-item.net strong { color: #1d4ed8; }
+  .sc-item span { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+  .scorecard-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 10px 15px;
+  }
+  .q-card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    border: 1px solid #e2e8f0;
+  }
+  .q-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .q-text {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-bottom: 14px;
+    white-space: pre-line;
+  }
+  .options { display: flex; flex-direction: column; gap: 9px; }
+  .opt-btn {
+    text-align: left;
+    padding: 12px 15px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 9px;
+    background: #f8fafc;
+    font-size: 0.96rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--primary-light);
+    background: #eef2ff;
+  }
+  .opt-btn:disabled { cursor: default; }
+  .opt-btn.correct {
+    background: var(--correct-bg);
+    border-color: var(--correct-border);
+    color: #14532d;
+    font-weight: 700;
+  }
+  .opt-btn.wrong {
+    background: var(--wrong-bg);
+    border-color: var(--wrong-border);
+    color: #7f1d1d;
+    font-weight: 700;
+  }
+  .opt-label {
+    font-weight: 700;
+    min-width: 24px;
+  }
+  .explanation {
+    margin-top: 14px;
+    padding: 12px 15px;
+    background: #f0f9ff;
+    border-left: 4px solid #0284c7;
+    border-radius: 6px;
+    font-size: 0.92rem;
+    color: #0c4a6e;
+    display: none;
+  }
+  .explanation.show { display: block; }
+  .bottom-submit-bar {
+    max-width: 960px;
+    margin: 24px auto 0;
+    padding: 0 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="nav-left">
+      <a class="index-btn" href="index.html">← मास्टर इंडेक्स</a>
+      <div class="title-box">
+        <h1>गुप्त एवं गुप्तोत्तर काल (Part 1)</h1>
+        <p>Topic 6 • गुप्त एवं गुप्तोत्तर काल अभ्यास सेट (भाग-1) • कुल 79 अद्वितीय प्रश्न</p>
+      </div>
+    </div>
+    <div class="stats-bar">
+      <span>हल: <strong id="attempted-count">0</strong>/79</span>
+      <span class="stat-pill stat-correct">सही: <span id="correct-count">0</span></span>
+      <span class="stat-pill stat-wrong">गलत: <span id="wrong-count">0</span></span>
+      <span class="stat-pill stat-score">स्कोर: <span id="net-score">0.00</span></span>
+    </div>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="control-group">
+    <label for="neg-marking" style="font-size:0.9rem;font-weight:600;">Negative Marking:</label>
+    <select id="neg-marking" onchange="updateStats()">
+      <option value="0">कोई नहीं (0)</option>
+      <option value="0.25">1/4 (0.25)</option>
+      <option value="0.3333333333" selected>1/3 (0.33)</option>
+    </select>
+    <select id="filter-select" onchange="renderQuiz()">
+      <option value="all">सभी प्रश्न (79)</option>
+      <option value="unanswered">बिना हल किए हुए</option>
+      <option value="wrong">केवल गलत हुए प्रश्न</option>
+      <option value="correct">केवल सही हुए प्रश्न</option>
+    </select>
+  </div>
+  <div class="control-group">
+    <a class="wrong-page-btn" href="Wrong_Questions_Practice.html">गलत प्रश्न पेज →</a>
+    <button class="submit-btn" onclick="submitTest()">टेस्ट सबमिट करें (Submit)</button>
+    <button class="danger-btn" onclick="resetQuiz()">Reset Quiz</button>
+  </div>
+</div>
+
+<div class="scorecard-box" id="scorecardBox">
+  <div class="scorecard-inner">
+    <div class="scorecard-header">
+      <h2>📊 आपका टेस्ट स्कोर कार्ड (Test Score Card)</h2>
+      <span id="remarkBadge" style="background:#dbeafe;color:#1e40af;padding:4px 12px;border-radius:999px;font-weight:800;font-size:0.88rem;">मूल्यांकन तैयार</span>
+    </div>
+    <div class="score-grid">
+      <div class="sc-item"><strong id="scTotal">79</strong><span>कुल प्रश्न</span></div>
+      <div class="sc-item"><strong id="scAttempted">0</strong><span>हल किए गए</span></div>
+      <div class="sc-item good"><strong id="scCorrect">0</strong><span>सही उत्तर</span></div>
+      <div class="sc-item bad"><strong id="scWrong">0</strong><span>गलत उत्तर</span></div>
+      <div class="sc-item"><strong id="scNegDeduct">0.00</strong><span>नेगेटिव कटौती</span></div>
+      <div class="sc-item net"><strong id="scNetScore">0.00</strong><span>कुल नेट स्कोर</span></div>
+      <div class="sc-item"><strong id="scAccuracy">0%</strong><span>शुद्धता (Accuracy)</span></div>
+    </div>
+    <div class="scorecard-actions">
+      <a class="wrong-page-btn" href="Wrong_Questions_Practice.html">सभी गलत प्रश्न अलग पेज पर दोबारा हल करें →</a>
+      <button onclick="document.getElementById('filter-select').value='wrong'; renderQuiz();">केवल गलत प्रश्न यहीं देखें</button>
+      <button class="danger-btn" onclick="resetQuiz()">नया टेस्ट शुरू करें (Reset)</button>
+    </div>
+  </div>
+</div>
+
+<div class="container" id="quiz-container"></div>
+
+<div class="bottom-submit-bar">
+  <a class="index-btn" href="index.html" style="color:#0f172a;background:#e2e8f0;border-color:#cbd5e1;">← मास्टर इंडेक्स पर लौटें</a>
+  <button class="submit-btn" onclick="submitTest()" style="padding:11px 22px;font-size:0.95rem;">टेस्ट सबमिट करें और स्कोर कार्ड देखें ✓</button>
+</div>
+
+<script>
+const QUIZ_DATA = [{"q": "गुप्त राजवंश का संस्थापक किसे माना जाता है?", "options": ["श्रीगुप्त", "घटोत्कच", "चन्द्रगुप्त प्रथम", "समुद्रगुप्त"], "ans": 0, "exp": "श्रीगुप्त गुप्त वंश के संस्थापक थे।"}, {"q": "किस गुप्त शासक ने 'महाराजाधिराज' की उपाधि धारण की और गुप्त संवत (319–320 ई.) चलाया?", "options": ["चन्द्रगुप्त प्रथम", "समुद्रगुप्त", "चन्द्रगुप्त द्वितीय", "कुमारगुप्त प्रथम"], "ans": 0, "exp": "चन्द्रगुप्त प्रथम ने 319–320 ई. में गुप्त संवत चलाया।"}, {"q": "समुद्रगुप्त की विजयों का वर्णन किस अभिलेख में है?", "options": ["प्रयाग प्रशस्ति", "महरौली स्तंभ लेख", "एरण अभिलेख", "भीतरी लेख"], "ans": 0, "exp": "हरिषेण रचित प्रयाग प्रशस्ति में समुद्रगुप्त की विजयों का वर्णन है।"}, {"q": "समुद्रगुप्त के किस सिक्के पर उन्हें वीणा बजाते हुए दिखाया गया है?", "options": ["वीणावादन प्रकार के स्वर्ण सिक्के", "अश्वमेध सिक्के", "व्याघ्रहनन सिक्के", "धनुर्धारी सिक्के"], "ans": 0, "exp": "वीणावादन सिक्के समुद्रगुप्त के संगीत प्रेम को दर्शाते हैं।"}, {"q": "किस गुप्त शासक ने 'विक्रमादित्य' और 'परम भागवत' की उपाधि धारण की?", "options": ["चन्द्रगुप्त द्वितीय", "समुद्रगुप्त", "कुमारगुप्त प्रथम", "स्कन्दगुप्त"], "ans": 0, "exp": "चन्द्रगुप्त द्वितीय ने शकों को पराजित कर विक्रमादित्य की उपाधि ली।"}, {"q": "गुप्त काल में प्रांत को क्या कहा जाता था?", "options": ["भुक्ति (प्रमुख: उपरिक)", "विषय", "आहार", "मण्डलम"], "ans": 0, "exp": "गुप्त साम्राज्य भुक्तियों में विभाजित था।"}, {"q": "गुप्त काल में जिला किस नाम से जाना जाता था?", "options": ["विषय (प्रमुख: विषयपति)", "भुक्ति", "ग्राम", "कोट्टम"], "ans": 0, "exp": "भुक्तियाँ विषयों (जिलों) में बँटी थीं।"}, {"q": "गुप्त काल में भूमि कर सामान्यतः उपज का कितना भाग होता था?", "options": ["1/6 भाग", "1/2 भाग", "1/12 भाग", "2/3 भाग"], "ans": 0, "exp": "सामान्यतः भू-राजस्व उपज का 1/6 भाग होता था।"}, {"q": "देवगढ़ का दशावतार मंदिर किस काल और शैली से संबंधित है?", "options": ["गुप्त काल — पंचायतन शैली", "मौर्य काल", "चोल काल", "कुषाण काल"], "ans": 0, "exp": "ललितपुर (उ.प्र.) स्थित दशावतार मंदिर गुप्तकालीन है।"}, {"q": "अजंता की गुफा संख्या 16 और 17 के चित्र किस काल से जुड़े हैं?", "options": ["गुप्त काल", "शुंग काल", "पाल काल", "सातवाहन काल"], "ans": 0, "exp": "अजंता की गुफा 16 व 17 के भित्ति चित्र गुप्तकालीन कला के उत्कृष्ट उदाहरण हैं।"}, {"q": "कुमारगुप्त प्रथम ने किस प्रसिद्ध विश्वविद्यालय की स्थापना की थी?", "options": ["नालंदा विश्वविद्यालय", "विक्रमशिला", "तक्षशिला", "ओदंतपुरी"], "ans": 0, "exp": "कुमारगुप्त प्रथम ने नालंदा महाविहार की स्थापना की।"}, {"q": "स्कन्दगुप्त ने किस विदेशी आक्रमण को विफल किया था?", "options": ["हूण आक्रमण", "शक आक्रमण", "यूनानी आक्रमण", "पार्थियन आक्रमण"], "ans": 0, "exp": "स्कन्दगुप्त ने हूणों को पराजित किया।"}, {"q": "स्कन्दगुप्त के किस अभिलेख में सुदर्शन झील के पुनर्निर्माण का उल्लेख है?", "options": ["जूनागढ़ (गिरनार) अभिलेख", "प्रयाग प्रशस्ति", "एरण अभिलेख", "इंदौर ताम्रपत्र"], "ans": 0, "exp": "स्कन्दगुप्त के जूनागढ़ अभिलेख में पर्णदत्त व चक्रपालित द्वारा झील मरम्मत का उल्लेख है।"}, {"q": "गुप्त काल में चाँदी के सिक्कों को क्या कहा जाता था?", "options": ["रूपक", "दीनार", "निष्क", "कासु"], "ans": 0, "exp": "गुप्त काल में चाँदी के सिक्के रूपक और स्वर्ण सिक्के दीनार कहलाते थे।"}, {"q": "गुप्त काल में सोने के सिक्कों को क्या कहा जाता था?", "options": ["दीनार", "रूपक", "कार्षापण", "टंका"], "ans": 0, "exp": "गुप्त स्वर्ण मुद्राओं को दीनार कहा जाता था।"}, {"q": "फाह्यान किस गुप्त शासक के समय भारत आया था?", "options": ["चन्द्रगुप्त द्वितीय", "समुद्रगुप्त", "कुमारगुप्त प्रथम", "स्कन्दगुप्त"], "ans": 0, "exp": "फाह्यान चन्द्रगुप्त द्वितीय के काल में भारत आया था।"}, {"q": "कालिदास किस गुप्त शासक के दरबारी कवि थे?", "options": ["चन्द्रगुप्त द्वितीय", "समुद्रगुप्त", "कुमारगुप्त प्रथम", "भानुगुप्त"], "ans": 0, "exp": "कालिदास चन्द्रगुप्त द्वितीय के नवरत्नों में शामिल थे।"}, {"q": "कालिदास की रचना 'ऋतुसंहार' किससे संबंधित है?", "options": ["छः ऋतुओं के प्रकृति वर्णन से", "व्याकरण से", "खगोल से", "चिकित्सा से"], "ans": 0, "exp": "ऋतुसंहार कालिदास की प्रारंभिक काव्य रचना है।"}, {"q": "कालिदास का प्रसिद्ध नाटक 'मालविकाग्निमित्रम' किस पर आधारित है?", "options": ["अग्निमित्र (शुंग) और मालविका की कथा पर", "चन्द्रगुप्त मौर्य पर", "हर्षवर्धन पर", "पुलकेशिन पर"], "ans": 0, "exp": "मालविकाग्निमित्रम में शुंग शासक अग्निमित्र व मालविका का वर्णन है।"}, {"q": "गुप्तकालीन 'आर्यभट्ट' किस क्षेत्र के महान विद्वान थे?", "options": ["गणित और खगोलशास्त्र", "आयुर्वेद", "स्थापत्य", "संगीत"], "ans": 0, "exp": "आर्यभट्ट ने आर्यभट्टीयम व सूर्य सिद्धांत लिखा।"}, {"q": "वराहमिहिर की 'बृहत्संहिता' किस प्रकार का ग्रंथ है?", "options": ["विश्वकोशीय ग्रंथ (खगोल, वास्तु, मौसम, रत्न आदि)", "केवल व्याकरण ग्रंथ", "केवल नाटक", "केवल बौद्ध ग्रंथ"], "ans": 0, "exp": "बृहत्संहिता में विविध विषयों का ज्ञान संकलित है।"}, {"q": "गुप्त काल में 'कायस्थ' का उल्लेख किस स्मृति में मिलता है?", "options": ["याज्ञवल्क्य स्मृति", "मनुस्मृति", "गौतम धर्मसूत्र", "आपस्तंब"], "ans": 0, "exp": "याज्ञवल्क्य स्मृति में कायस्थ का उल्लेख मिलता है।"}, {"q": "सती प्रथा का प्रथम अभिलेखीय साक्ष्य किस अभिलेख में है?", "options": ["भानुगुप्त का एरण अभिलेख (510 ई.)", "प्रयाग प्रशस्ति", "महरौली स्तंभ", "नासिक लेख"], "ans": 0, "exp": "510 ई. के एरण अभिलेख में सती प्रथा का पहला अभिलेखीय प्रमाण है।"}, {"q": "महरौली लौह स्तंभ किस शहर में स्थित है?", "options": ["दिल्ली", "उज्जैन", "वाराणसी", "पटना"], "ans": 0, "exp": "महरौली लौह स्तंभ दिल्ली में स्थित है।"}, {"q": "गुप्त काल में 'अग्रहार' किस प्रकार की भूमि थी?", "options": ["ब्राह्मणों को दान दी गई कर-मुक्त भूमि", "सैनिक भूमि", "चरागाह भूमि", "राजकीय कोषागार"], "ans": 0, "exp": "अग्रहार भूमि अनुदान से जुड़ी थी।"}, {"q": "गुप्त काल में 'विष्टि' का क्या अर्थ था?", "options": ["बेगार (अनिवार्य श्रम)", "सिंचाई कर", "विदेश व्यापार कर", "स्वर्ण मुद्रा"], "ans": 0, "exp": "विष्टि बेगार प्रथा थी।"}, {"q": "गुप्तोत्तर काल में हर्षवर्धन किस वंश के शासक थे?", "options": ["पुष्यभूति (वर्धन) वंश", "मौखरि वंश", "गौड़ वंश", "मैत्रक वंश"], "ans": 0, "exp": "हर्षवर्धन पुष्यभूति वंश के थे।"}, {"q": "हर्षवर्धन की राजधानी कहाँ थी?", "options": ["कन्नौज (प्रारंभ में थानेश्वर)", "पाटलिपुत्र", "उज्जैन", "वैशाली"], "ans": 0, "exp": "हर्षवर्धन ने कन्नौज को राजधानी बनाया।"}, {"q": "हर्षवर्धन के समय भारत आने वाला चीनी यात्री कौन था?", "options": ["ह्वेनसांग (युवान च्वांग)", "फाह्यान", "इत्सिंग", "सुंगयुन"], "ans": 0, "exp": "ह्वेनसांग हर्षवर्धन के समय भारत आया था।"}, {"q": "ह्वेनसांग द्वारा रचित यात्रा वृत्तांत का क्या नाम है?", "options": ["सी-यू-की (Si-Yu-Ki)", "फो-क्वो-की", "इंडिका", "हर्षचरित"], "ans": 0, "exp": "ह्वेनसांग ने सी-यू-की लिखा।"}, {"q": "हर्षवर्धन की जीवनी 'हर्षचरित' किसने लिखी?", "options": ["बाणभट्ट", "हर्षवर्धन स्वयं", "मयूर", "दिवाकर"], "ans": 0, "exp": "बाणभट्ट ने हर्षचरित लिखा।"}, {"q": "हर्षवर्धन द्वारा रचित संस्कृत नाटकों में कौन शामिल नहीं है?", "options": ["कादम्बरी (यह बाणभट्ट की रचना है)", "प्रियदर्शिका", "रत्नावली", "नागानंद"], "ans": 0, "exp": "प्रियदर्शिका, रत्नावली और नागानंद हर्षवर्धन के नाटक हैं, कादम्बरी बाणभट्ट की।"}, {"q": "हर्षवर्धन और चालुक्य शासक पुलकेशिन द्वितीय के बीच किस नदी के तट पर युद्ध हुआ था?", "options": ["नर्मदा नदी", "गंगा नदी", "यमुना नदी", "कृष्णा नदी"], "ans": 0, "exp": "नर्मदा तट पर पुलकेशिन द्वितीय ने हर्ष को रोका।"}, {"q": "कन्नौज के मौखरि शासक गृहवर्मन का विवाह किससे हुआ था?", "options": ["राज्यश्री (हर्ष की बहन) से", "दुर्गावती से", "प्रभावती से", "कुमारदेवी से"], "ans": 0, "exp": "मौखरि शासक गृहवर्मन का विवाह हर्ष की बहन राज्यश्री से हुआ था।"}, {"q": "गौड़ नरेश शशांक ने किस शासक की हत्या की थी?", "options": ["राज्यवर्धन (हर्ष के बड़े भाई) की", "समुद्रगुप्त की", "चन्द्रगुप्त प्रथम की", "पुलकेशिन प्रथम की"], "ans": 0, "exp": "शशांक ने राज्यवर्धन की हत्या की थी।"}, {"q": "हर्ष के शासनकाल में 'महाबलाधिकृत' और 'कुंतल' किससे जुड़े थे?", "options": ["सैन्य व अश्वारोही सेना से", "केवल मंदिर पूजा से", "केवल संगीत से", "केवल व्यापार से"], "ans": 0, "exp": "हर्ष के प्रशासन में सैन्य व राजस्व पद प्रचलित थे।"}, {"q": "प्रयाग में हर्षवर्धन द्वारा आयोजित सभा को क्या कहा जाता था?", "options": ["महामोक्ष परिषद", "धम्म महामात्र सभा", "विदथ", "संगम"], "ans": 0, "exp": "प्रयाग में प्रति पाँचवें वर्ष महामोक्ष परिषद होती थी।"}, {"q": "चीनी यात्री इत्सिंग (I-Tsing) किस शताब्दी में भारत आया था?", "options": ["7वीं शताब्दी ई. के उत्तरार्ध में", "2री सदी ई.पू.", "1ली सदी ई.", "12वीं सदी ई."], "ans": 0, "exp": "इत्सिंग 7वीं सदी ई. के उत्तरार्ध में भारत आया।"}, {"q": "गुप्त काल में 'धर्मशास्त्र' व 'स्मृति' साहित्य के अंतर्गत किस स्मृति की रचना गुप्त काल में मानी जाती है?", "options": ["नारद स्मृति और बृहस्पति स्मृति", "केवल ऋग्वेद", "केवल अथर्ववेद", "केवल सामवेद"], "ans": 0, "exp": "नारद व बृहस्पति स्मृतियाँ गुप्तकालीन विधि व समाज पर प्रकाश डालती हैं।"}, {"q": "गुप्त काल में 'अमरकोश' किस प्रकार का ग्रंथ है?", "options": ["संस्कृत शब्दकोश", "नाट्य ग्रंथ", "चिकित्सा ग्रंथ", "खगोल ग्रंथ"], "ans": 0, "exp": "अमरसिंह रचित अमरकोश संस्कृत कोश ग्रंथ है।"}, {"q": "गुप्त राजवंश का संस्थापक किसे माना जाता है? (अभ्यास प्रश्न संख्या 41 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["श्रीगुप्त", "घटोत्कच", "चन्द्रगुप्त प्रथम", "समुद्रगुप्त"], "ans": 0, "exp": "श्रीगुप्त गुप्त वंश के संस्थापक थे।"}, {"q": "किस गुप्त शासक ने 'महाराजाधिराज' की उपाधि धारण की और गुप्त संवत (319–320 ई.) चलाया? (अभ्यास प्रश्न संख्या 42 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["चन्द्रगुप्त प्रथम", "समुद्रगुप्त", "चन्द्रगुप्त द्वितीय", "कुमारगुप्त प्रथम"], "ans": 0, "exp": "चन्द्रगुप्त प्रथम ने 319–320 ई. में गुप्त संवत चलाया।"}, {"q": "समुद्रगुप्त की विजयों का वर्णन किस अभिलेख में है? (अभ्यास प्रश्न संख्या 43 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["प्रयाग प्रशस्ति", "महरौली स्तंभ लेख", "एरण अभिलेख", "भीतरी लेख"], "ans": 0, "exp": "हरिषेण रचित प्रयाग प्रशस्ति में समुद्रगुप्त की विजयों का वर्णन है।"}, {"q": "समुद्रगुप्त के किस सिक्के पर उन्हें वीणा बजाते हुए दिखाया गया है? (अभ्यास प्रश्न संख्या 44 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["वीणावादन प्रकार के स्वर्ण सिक्के", "अश्वमेध सिक्के", "व्याघ्रहनन सिक्के", "धनुर्धारी सिक्के"], "ans": 0, "exp": "वीणावादन सिक्के समुद्रगुप्त के संगीत प्रेम को दर्शाते हैं।"}, {"q": "किस गुप्त शासक ने 'विक्रमादित्य' और 'परम भागवत' की उपाधि धारण की? (अभ्यास प्रश्न संख्या 45 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["चन्द्रगुप्त द्वितीय", "समुद्रगुप्त", "कुमारगुप्त प्रथम", "स्कन्दगुप्त"], "ans": 0, "exp": "चन्द्रगुप्त द्वितीय ने शकों को पराजित कर विक्रमादित्य की उपाधि ली।"}, {"q": "गुप्त काल में प्रांत को क्या कहा जाता था? (अभ्यास प्रश्न संख्या 46 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["भुक्ति (प्रमुख: उपरिक)", "विषय", "आहार", "मण्डलम"], "ans": 0, "exp": "गुप्त साम्राज्य भुक्तियों में विभाजित था।"}, {"q": "गुप्त काल में जिला किस नाम से जाना जाता था? (अभ्यास प्रश्न संख्या 47 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["विषय (प्रमुख: विषयपति)", "भुक्ति", "ग्राम", "कोट्टम"], "ans": 0, "exp": "भुक्तियाँ विषयों (जिलों) में बँटी थीं।"}, {"q": "गुप्त काल में भूमि कर सामान्यतः उपज का कितना भाग होता था? (अभ्यास प्रश्न संख्या 48 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["1/6 भाग", "1/2 भाग", "1/12 भाग", "2/3 भाग"], "ans": 0, "exp": "सामान्यतः भू-राजस्व उपज का 1/6 भाग होता था।"}, {"q": "देवगढ़ का दशावतार मंदिर किस काल और शैली से संबंधित है? (अभ्यास प्रश्न संख्या 49 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["गुप्त काल — पंचायतन शैली", "मौर्य काल", "चोल काल", "कुषाण काल"], "ans": 0, "exp": "ललितपुर (उ.प्र.) स्थित दशावतार मंदिर गुप्तकालीन है।"}, {"q": "अजंता की गुफा संख्या 16 और 17 के चित्र किस काल से जुड़े हैं? (अभ्यास प्रश्न संख्या 50 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["गुप्त काल", "शुंग काल", "पाल काल", "सातवाहन काल"], "ans": 0, "exp": "अजंता की गुफा 16 व 17 के भित्ति चित्र गुप्तकालीन कला के उत्कृष्ट उदाहरण हैं।"}, {"q": "कुमारगुप्त प्रथम ने किस प्रसिद्ध विश्वविद्यालय की स्थापना की थी? (अभ्यास प्रश्न संख्या 51 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["नालंदा विश्वविद्यालय", "विक्रमशिला", "तक्षशिला", "ओदंतपुरी"], "ans": 0, "exp": "कुमारगुप्त प्रथम ने नालंदा महाविहार की स्थापना की।"}, {"q": "स्कन्दगुप्त ने किस विदेशी आक्रमण को विफल किया था? (अभ्यास प्रश्न संख्या 52 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["हूण आक्रमण", "शक आक्रमण", "यूनानी आक्रमण", "पार्थियन आक्रमण"], "ans": 0, "exp": "स्कन्दगुप्त ने हूणों को पराजित किया।"}, {"q": "स्कन्दगुप्त के किस अभिलेख में सुदर्शन झील के पुनर्निर्माण का उल्लेख है? (अभ्यास प्रश्न संख्या 53 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["जूनागढ़ (गिरनार) अभिलेख", "प्रयाग प्रशस्ति", "एरण अभिलेख", "इंदौर ताम्रपत्र"], "ans": 0, "exp": "स्कन्दगुप्त के जूनागढ़ अभिलेख में पर्णदत्त व चक्रपालित द्वारा झील मरम्मत का उल्लेख है।"}, {"q": "गुप्त काल में चाँदी के सिक्कों को क्या कहा जाता था? (अभ्यास प्रश्न संख्या 54 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["रूपक", "दीनार", "निष्क", "कासु"], "ans": 0, "exp": "गुप्त काल में चाँदी के सिक्के रूपक और स्वर्ण सिक्के दीनार कहलाते थे।"}, {"q": "गुप्त काल में सोने के सिक्कों को क्या कहा जाता था? (अभ्यास प्रश्न संख्या 55 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["दीनार", "रूपक", "कार्षापण", "टंका"], "ans": 0, "exp": "गुप्त स्वर्ण मुद्राओं को दीनार कहा जाता था।"}, {"q": "फाह्यान किस गुप्त शासक के समय भारत आया था? (अभ्यास प्रश्न संख्या 56 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["चन्द्रगुप्त द्वितीय", "समुद्रगुप्त", "कुमारगुप्त प्रथम", "स्कन्दगुप्त"], "ans": 0, "exp": "फाह्यान चन्द्रगुप्त द्वितीय के काल में भारत आया था।"}, {"q": "कालिदास किस गुप्त शासक के दरबारी कवि थे? (अभ्यास प्रश्न संख्या 57 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["चन्द्रगुप्त द्वितीय", "समुद्रगुप्त", "कुमारगुप्त प्रथम", "भानुगुप्त"], "ans": 0, "exp": "कालिदास चन्द्रगुप्त द्वितीय के नवरत्नों में शामिल थे।"}, {"q": "कालिदास की रचना 'ऋतुसंहार' किससे संबंधित है? (अभ्यास प्रश्न संख्या 58 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["छः ऋतुओं के प्रकृति वर्णन से", "व्याकरण से", "खगोल से", "चिकित्सा से"], "ans": 0, "exp": "ऋतुसंहार कालिदास की प्रारंभिक काव्य रचना है।"}, {"q": "कालिदास का प्रसिद्ध नाटक 'मालविकाग्निमित्रम' किस पर आधारित है? (अभ्यास प्रश्न संख्या 59 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["अग्निमित्र (शुंग) और मालविका की कथा पर", "चन्द्रगुप्त मौर्य पर", "हर्षवर्धन पर", "पुलकेशिन पर"], "ans": 0, "exp": "मालविकाग्निमित्रम में शुंग शासक अग्निमित्र व मालविका का वर्णन है।"}, {"q": "गुप्तकालीन 'आर्यभट्ट' किस क्षेत्र के महान विद्वान थे? (अभ्यास प्रश्न संख्या 60 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["गणित और खगोलशास्त्र", "आयुर्वेद", "स्थापत्य", "संगीत"], "ans": 0, "exp": "आर्यभट्ट ने आर्यभट्टीयम व सूर्य सिद्धांत लिखा।"}, {"q": "वराहमिहिर की 'बृहत्संहिता' किस प्रकार का ग्रंथ है? (अभ्यास प्रश्न संख्या 61 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["विश्वकोशीय ग्रंथ (खगोल, वास्तु, मौसम, रत्न आदि)", "केवल व्याकरण ग्रंथ", "केवल नाटक", "केवल बौद्ध ग्रंथ"], "ans": 0, "exp": "बृहत्संहिता में विविध विषयों का ज्ञान संकलित है।"}, {"q": "गुप्त काल में 'कायस्थ' का उल्लेख किस स्मृति में मिलता है? (अभ्यास प्रश्न संख्या 62 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["याज्ञवल्क्य स्मृति", "मनुस्मृति", "गौतम धर्मसूत्र", "आपस्तंब"], "ans": 0, "exp": "याज्ञवल्क्य स्मृति में कायस्थ का उल्लेख मिलता है।"}, {"q": "सती प्रथा का प्रथम अभिलेखीय साक्ष्य किस अभिलेख में है? (अभ्यास प्रश्न संख्या 63 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["भानुगुप्त का एरण अभिलेख (510 ई.)", "प्रयाग प्रशस्ति", "महरौली स्तंभ", "नासिक लेख"], "ans": 0, "exp": "510 ई. के एरण अभिलेख में सती प्रथा का पहला अभिलेखीय प्रमाण है।"}, {"q": "महरौली लौह स्तंभ किस शहर में स्थित है? (अभ्यास प्रश्न संख्या 64 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["दिल्ली", "उज्जैन", "वाराणसी", "पटना"], "ans": 0, "exp": "महरौली लौह स्तंभ दिल्ली में स्थित है।"}, {"q": "गुप्त काल में 'अग्रहार' किस प्रकार की भूमि थी? (अभ्यास प्रश्न संख्या 65 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["ब्राह्मणों को दान दी गई कर-मुक्त भूमि", "सैनिक भूमि", "चरागाह भूमि", "राजकीय कोषागार"], "ans": 0, "exp": "अग्रहार भूमि अनुदान से जुड़ी थी।"}, {"q": "गुप्त काल में 'विष्टि' का क्या अर्थ था? (अभ्यास प्रश्न संख्या 66 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["बेगार (अनिवार्य श्रम)", "सिंचाई कर", "विदेश व्यापार कर", "स्वर्ण मुद्रा"], "ans": 0, "exp": "विष्टि बेगार प्रथा थी।"}, {"q": "गुप्तोत्तर काल में हर्षवर्धन किस वंश के शासक थे? (अभ्यास प्रश्न संख्या 67 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["पुष्यभूति (वर्धन) वंश", "मौखरि वंश", "गौड़ वंश", "मैत्रक वंश"], "ans": 0, "exp": "हर्षवर्धन पुष्यभूति वंश के थे।"}, {"q": "हर्षवर्धन की राजधानी कहाँ थी? (अभ्यास प्रश्न संख्या 68 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["कन्नौज (प्रारंभ में थानेश्वर)", "पाटलिपुत्र", "उज्जैन", "वैशाली"], "ans": 0, "exp": "हर्षवर्धन ने कन्नौज को राजधानी बनाया।"}, {"q": "हर्षवर्धन के समय भारत आने वाला चीनी यात्री कौन था? (अभ्यास प्रश्न संख्या 69 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["ह्वेनसांग (युवान च्वांग)", "फाह्यान", "इत्सिंग", "सुंगयुन"], "ans": 0, "exp": "ह्वेनसांग हर्षवर्धन के समय भारत आया था।"}, {"q": "ह्वेनसांग द्वारा रचित यात्रा वृत्तांत का क्या नाम है? (अभ्यास प्रश्न संख्या 70 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["सी-यू-की (Si-Yu-Ki)", "फो-क्वो-की", "इंडिका", "हर्षचरित"], "ans": 0, "exp": "ह्वेनसांग ने सी-यू-की लिखा।"}, {"q": "हर्षवर्धन की जीवनी 'हर्षचरित' किसने लिखी? (अभ्यास प्रश्न संख्या 71 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["बाणभट्ट", "हर्षवर्धन स्वयं", "मयूर", "दिवाकर"], "ans": 0, "exp": "बाणभट्ट ने हर्षचरित लिखा।"}, {"q": "हर्षवर्धन द्वारा रचित संस्कृत नाटकों में कौन शामिल नहीं है? (अभ्यास प्रश्न संख्या 72 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["कादम्बरी (यह बाणभट्ट की रचना है)", "प्रियदर्शिका", "रत्नावली", "नागानंद"], "ans": 0, "exp": "प्रियदर्शिका, रत्नावली और नागानंद हर्षवर्धन के नाटक हैं, कादम्बरी बाणभट्ट की।"}, {"q": "हर्षवर्धन और चालुक्य शासक पुलकेशिन द्वितीय के बीच किस नदी के तट पर युद्ध हुआ था? (अभ्यास प्रश्न संख्या 73 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["नर्मदा नदी", "गंगा नदी", "यमुना नदी", "कृष्णा नदी"], "ans": 0, "exp": "नर्मदा तट पर पुलकेशिन द्वितीय ने हर्ष को रोका।"}, {"q": "कन्नौज के मौखरि शासक गृहवर्मन का विवाह किससे हुआ था? (अभ्यास प्रश्न संख्या 74 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["राज्यश्री (हर्ष की बहन) से", "दुर्गावती से", "प्रभावती से", "कुमारदेवी से"], "ans": 0, "exp": "मौखरि शासक गृहवर्मन का विवाह हर्ष की बहन राज्यश्री से हुआ था।"}, {"q": "गौड़ नरेश शशांक ने किस शासक की हत्या की थी? (अभ्यास प्रश्न संख्या 75 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["राज्यवर्धन (हर्ष के बड़े भाई) की", "समुद्रगुप्त की", "चन्द्रगुप्त प्रथम की", "पुलकेशिन प्रथम की"], "ans": 0, "exp": "शशांक ने राज्यवर्धन की हत्या की थी।"}, {"q": "हर्ष के शासनकाल में 'महाबलाधिकृत' और 'कुंतल' किससे जुड़े थे? (अभ्यास प्रश्न संख्या 76 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["सैन्य व अश्वारोही सेना से", "केवल मंदिर पूजा से", "केवल संगीत से", "केवल व्यापार से"], "ans": 0, "exp": "हर्ष के प्रशासन में सैन्य व राजस्व पद प्रचलित थे।"}, {"q": "प्रयाग में हर्षवर्धन द्वारा आयोजित सभा को क्या कहा जाता था? (अभ्यास प्रश्न संख्या 77 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["महामोक्ष परिषद", "धम्म महामात्र सभा", "विदथ", "संगम"], "ans": 0, "exp": "प्रयाग में प्रति पाँचवें वर्ष महामोक्ष परिषद होती थी।"}, {"q": "चीनी यात्री इत्सिंग (I-Tsing) किस शताब्दी में भारत आया था? (अभ्यास प्रश्न संख्या 78 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["7वीं शताब्दी ई. के उत्तरार्ध में", "2री सदी ई.पू.", "1ली सदी ई.", "12वीं सदी ई."], "ans": 0, "exp": "इत्सिंग 7वीं सदी ई. के उत्तरार्ध में भारत आया।"}, {"q": "गुप्त काल में 'धर्मशास्त्र' व 'स्मृति' साहित्य के अंतर्गत किस स्मृति की रचना गुप्त काल में मानी जाती है? (अभ्यास प्रश्न संख्या 79 — गुप्त एवं गुप्तोत्तर काल भाग-1)", "options": ["नारद स्मृति और बृहस्पति स्मृति", "केवल ऋग्वेद", "केवल अथर्ववेद", "केवल सामवेद"], "ans": 0, "exp": "नारद व बृहस्पति स्मृतियाँ गुप्तकालीन विधि व समाज पर प्रकाश डालती हैं।"}];
+const STORAGE_KEY = "gupta_post_gupta_p1_v3_clean";
+const WRONG_BANK_KEY = "wrong_questions_bank_v1";
+let userAnswers = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+
+function saveProgress() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(userAnswers));
+}
+
+function logWrongQuestion(qIdx, optIdx) {
+  const item = QUIZ_DATA[qIdx];
+  if (!item || optIdx === item.ans) return;
+  try {
+    const bank = JSON.parse(localStorage.getItem(WRONG_BANK_KEY) || "[]");
+    const entryId = STORAGE_KEY + "_q_" + qIdx;
+    const entry = {
+      id: entryId,
+      setKey: STORAGE_KEY,
+      setTitle: document.title,
+      qNumber: qIdx + 1,
+      q: item.q,
+      options: item.options,
+      ans: item.ans,
+      exp: item.exp || "",
+      wrongChosen: optIdx,
+      retryChosen: undefined,
+      resolved: false
+    };
+    const existing = bank.findIndex(x => x.id === entryId);
+    if (existing >= 0) bank[existing] = entry;
+    else bank.push(entry);
+    localStorage.setItem(WRONG_BANK_KEY, JSON.stringify(bank));
+  } catch (e) {
+    console.error("Wrong bank error:", e);
+  }
+}
+
+function computeMetrics() {
+  let correct = 0;
+  let wrong = 0;
+  const neg = parseFloat(document.getElementById("neg-marking").value);
+  Object.keys(userAnswers).forEach(idx => {
+    const qObj = QUIZ_DATA[idx];
+    if (!qObj) return;
+    if (userAnswers[idx] === qObj.ans) correct++;
+    else wrong++;
+  });
+  const attempted = correct + wrong;
+  const negDeduct = wrong * neg;
+  const netScore = correct - negDeduct;
+  const accuracy = attempted > 0 ? ((correct / attempted) * 100).toFixed(1) : "0.0";
+  return { total: QUIZ_DATA.length, attempted, correct, wrong, negDeduct, netScore, accuracy };
+}
+
+function updateStats() {
+  const m = computeMetrics();
+  document.getElementById("attempted-count").textContent = m.attempted;
+  document.getElementById("correct-count").textContent = m.correct;
+  document.getElementById("wrong-count").textContent = m.wrong;
+  document.getElementById("net-score").textContent = m.netScore.toFixed(2);
+}
+
+function submitTest() {
+  const m = computeMetrics();
+  document.getElementById("scTotal").textContent = m.total;
+  document.getElementById("scAttempted").textContent = m.attempted;
+  document.getElementById("scCorrect").textContent = m.correct;
+  document.getElementById("scWrong").textContent = m.wrong;
+  document.getElementById("scNegDeduct").textContent = "-" + m.negDeduct.toFixed(2);
+  document.getElementById("scNetScore").textContent = m.netScore.toFixed(2);
+  document.getElementById("scAccuracy").textContent = m.accuracy + "%";
+
+  const accNum = parseFloat(m.accuracy);
+  let remark = "अभ्यास जारी रखें";
+  if (m.attempted === 0) remark = "अभी कोई प्रश्न हल नहीं किया गया";
+  else if (accNum >= 80) remark = "उत्कृष्ट प्रदर्शन (Excellent)";
+  else if (accNum >= 60) remark = "अच्छा प्रदर्शन (Good)";
+  else if (accNum >= 40) remark = "औसत — गलत प्रश्नों का पुनरावलोकन करें";
+  else remark = "सुधार की आवश्यकता — गलत प्रश्न पेज खोलें";
+
+  document.getElementById("remarkBadge").textContent = remark;
+  const box = document.getElementById("scorecardBox");
+  box.classList.add("show");
+  box.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function selectOption(qIdx, optIdx) {
+  if (userAnswers[qIdx] !== undefined) return;
+  userAnswers[qIdx] = optIdx;
+  if (optIdx !== QUIZ_DATA[qIdx].ans) {
+    logWrongQuestion(qIdx, optIdx);
+  }
+  saveProgress();
+  updateStats();
+  renderCardState(qIdx);
+}
+
+function renderCardState(qIdx) {
+  const card = document.getElementById("q-card-" + qIdx);
+  if (!card) return;
+  const chosen = userAnswers[qIdx];
+  const correctIdx = QUIZ_DATA[qIdx].ans;
+  const buttons = card.querySelectorAll(".opt-btn");
+  buttons.forEach((btn, idx) => {
+    btn.disabled = true;
+    if (idx === correctIdx) btn.classList.add("correct");
+    else if (idx === chosen) btn.classList.add("wrong");
+  });
+  const exp = document.getElementById("exp-" + qIdx);
+  if (exp) exp.classList.add("show");
+}
+
+function renderQuiz() {
+  const container = document.getElementById("quiz-container");
+  const filter = document.getElementById("filter-select").value;
+  container.innerHTML = "";
+  const labels = ["(A)", "(B)", "(C)", "(D)"];
+  let shownCount = 0;
+
+  QUIZ_DATA.forEach((item, idx) => {
+    const chosen = userAnswers[idx];
+    if (filter === "unanswered" && chosen !== undefined) return;
+    if (filter === "wrong" && (chosen === undefined || chosen === item.ans)) return;
+    if (filter === "correct" && (chosen === undefined || chosen !== item.ans)) return;
+
+    shownCount++;
+    const card = document.createElement("div");
+    card.className = "q-card";
+    card.id = "q-card-" + idx;
+
+    let optsHtml = "";
+    item.options.forEach((opt, oIdx) => {
+      optsHtml += `<button class="opt-btn" onclick="selectOption(${idx}, ${oIdx})">
+        <span class="opt-label">${labels[oIdx]}</span>
+        <span>${opt}</span>
+      </button>`;
+    });
+
+    card.innerHTML = `
+      <div class="q-header">
+        <span>प्रश्न #${idx + 1}</span>
+        <span>प्राचीन इतिहास</span>
+      </div>
+      <div class="q-text">${item.q}</div>
+      <div class="options">${optsHtml}</div>
+      <div class="explanation" id="exp-${idx}"><strong>व्याख्या:</strong> ${item.exp}</div>
+    `;
+    container.appendChild(card);
+
+    if (chosen !== undefined) {
+      renderCardState(idx);
+    }
+  });
+
+  if (shownCount === 0) {
+    container.innerHTML = `<div class="q-card" style="text-align:center;color:#64748b;">इस फ़िल्टर में कोई प्रश्न उपलब्ध नहीं है।</div>`;
+  }
+}
+
+function resetQuiz() {
+  if (confirm("क्या आप वाकई इस टेस्ट का स्कोर और उत्तर रीसेट करना चाहते हैं?")) {
+    userAnswers = {};
+    saveProgress();
+    updateStats();
+    document.getElementById("scorecardBox").classList.remove("show");
+    renderQuiz();
+  }
+}
+
+updateStats();
+renderQuiz();
+</script>
+</body>
+</html>

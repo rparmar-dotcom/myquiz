@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>प्राचीन इतिहास — अपग्रेडेड अभ्यास टेस्ट (Demo Set)</title>
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --primary-light: #2563eb;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --correct-bg: #dcfce7;
+    --correct-border: #16a34a;
+    --wrong-bg: #fee2e2;
+    --wrong-border: #dc2626;
+    --accent: #2563eb;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { background-color: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 70px; }
+  header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: white;
+    padding: 16px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.14);
+  }
+  .header-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .nav-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .index-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.18);
+    color: #fff;
+    text-decoration: none;
+    padding: 7px 13px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    border: 1px solid rgba(255,255,255,0.3);
+  }
+  .index-btn:hover { background: rgba(255,255,255,0.28); }
+  .title-box h1 { font-size: 1.15rem; font-weight: 800; }
+  .title-box p { font-size: 0.82rem; opacity: 0.92; }
+  .stats-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    background: rgba(255,255,255,0.16);
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-size: 0.86rem;
+    font-weight: 700;
+  }
+  .stat-pill { padding: 2px 8px; border-radius: 6px; }
+  .stat-correct { background: #16a34a; color: #fff; }
+  .stat-wrong { background: #dc2626; color: #fff; }
+  .stat-score { background: #f59e0b; color: #111; }
+
+  .controls {
+    max-width: 960px;
+    margin: 16px auto 10px;
+    padding: 0 15px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .control-group { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  select, button {
+    padding: 8px 13px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    font-size: 0.88rem;
+    cursor: pointer;
+    background: white;
+    color: var(--text);
+    font-weight: 700;
+    transition: all 0.18s;
+  }
+  button.submit-btn {
+    background: #16a34a;
+    color: white;
+    border: none;
+  }
+  button.submit-btn:hover { background: #15803d; }
+  button.wrong-page-btn {
+    background: #dc2626;
+    color: white;
+    border: none;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 13px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+  button.wrong-page-btn:hover { background: #b91c1c; }
+  button.danger-btn {
+    background: #ef4444;
+    color: white;
+    border: none;
+  }
+  button.danger-btn:hover { background: #dc2626; }
+
+  /* Score Card */
+  .scorecard-box {
+    max-width: 960px;
+    margin: 14px auto 18px;
+    padding: 0 15px;
+    display: none;
+  }
+  .scorecard-box.show { display: block; }
+  .scorecard-inner {
+    background: linear-gradient(135deg, #ffffff, #f0f9ff);
+    border: 2px solid #2563eb;
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 8px 24px rgba(37,99,235,0.12);
+  }
+  .scorecard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #dbeafe;
+  }
+  .scorecard-header h2 { font-size: 1.25rem; color: #1e3a8a; font-weight: 800; }
+  .score-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .sc-item {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+  }
+  .sc-item strong { display: block; font-size: 1.3rem; color: #0f172a; }
+  .sc-item.good strong { color: #15803d; }
+  .sc-item.bad strong { color: #b91c1c; }
+  .sc-item.net strong { color: #1d4ed8; }
+  .sc-item span { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+  .scorecard-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+  .container { max-width: 960px; margin: 0 auto; padding: 8px 15px; }
+  .q-card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    border: 1px solid #e2e8f0;
+  }
+  .q-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .q-text {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-bottom: 14px;
+    white-space: pre-line;
+  }
+  .options { display: flex; flex-direction: column; gap: 9px; }
+  .opt-btn {
+    text-align: left;
+    padding: 12px 15px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 9px;
+    background: #f8fafc;
+    font-size: 0.96rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--primary-light); background: #eff6ff; }
+  .opt-btn:disabled { cursor: default; }
+  .opt-btn.correct {
+    background: var(--correct-bg);
+    border-color: var(--correct-border);
+    color: #14532d;
+    font-weight: 700;
+  }
+  .opt-btn.wrong {
+    background: var(--wrong-bg);
+    border-color: var(--wrong-border);
+    color: #7f1d1d;
+    font-weight: 700;
+  }
+  .opt-label { font-weight: 700; min-width: 24px; }
+  .explanation {
+    margin-top: 14px;
+    padding: 12px 15px;
+    background: #f0f9ff;
+    border-left: 4px solid #0284c7;
+    border-radius: 6px;
+    font-size: 0.92rem;
+    color: #0c4a6e;
+    display: none;
+  }
+  .explanation.show { display: block; }
+  .bottom-submit-bar {
+    max-width: 960px;
+    margin: 24px auto 0;
+    padding: 0 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="nav-left">
+      <a class="index-btn" href="index.html">← मास्टर इंडेक्स</a>
+      <div class="title-box">
+        <h1>प्राचीन इतिहास — अपग्रेडेड अभ्यास टेस्ट (Demo Set)</h1>
+        <p>इंडेक्स नेविगेशन, सबमिट बटन, स्कोर कार्ड व गलत प्रश्न ट्रैकर सहित • कुल 5 अद्वितीय प्रश्न</p>
+      </div>
+    </div>
+    <div class="stats-bar">
+      <span>हल: <strong id="attempted-count">0</strong>/5</span>
+      <span class="stat-pill stat-correct">सही: <span id="correct-count">0</span></span>
+      <span class="stat-pill stat-wrong">गलत: <span id="wrong-count">0</span></span>
+      <span class="stat-pill stat-score">स्कोर: <span id="net-score">0.00</span></span>
+    </div>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="control-group">
+    <label for="neg-marking" style="font-size:0.88rem;font-weight:700;">Negative Marking:</label>
+    <select id="neg-marking" onchange="updateStats()">
+      <option value="0">कोई नहीं (0)</option>
+      <option value="0.25">1/4 (-0.25)</option>
+      <option value="0.3333333333" selected>1/3 (-0.33)</option>
+    </select>
+    <select id="filter-select" onchange="renderQuiz()">
+      <option value="all">सभी प्रश्न (5)</option>
+      <option value="unanswered">बिना हल किए हुए</option>
+      <option value="wrong">केवल गलत हुए प्रश्न</option>
+      <option value="correct">केवल सही हुए प्रश्न</option>
+    </select>
+  </div>
+  <div class="control-group">
+    <a class="wrong-page-btn" href="Wrong_Questions_Practice.html">गलत प्रश्न पेज →</a>
+    <button class="submit-btn" onclick="submitTest()">टेस्ट सबमिट करें (Submit)</button>
+    <button class="danger-btn" onclick="resetQuiz()">Reset</button>
+  </div>
+</div>
+
+<div class="scorecard-box" id="scorecardBox">
+  <div class="scorecard-inner">
+    <div class="scorecard-header">
+      <h2>📊 आपका टेस्ट स्कोर कार्ड (Test Score Card)</h2>
+      <span id="remarkBadge" style="background:#dbeafe;color:#1e40af;padding:4px 12px;border-radius:999px;font-weight:800;font-size:0.88rem;">मूल्यांकन तैयार</span>
+    </div>
+    <div class="score-grid">
+      <div class="sc-item"><strong id="scTotal">5</strong><span>कुल प्रश्न</span></div>
+      <div class="sc-item"><strong id="scAttempted">0</strong><span>हल किए गए</span></div>
+      <div class="sc-item good"><strong id="scCorrect">0</strong><span>सही उत्तर</span></div>
+      <div class="sc-item bad"><strong id="scWrong">0</strong><span>गलत उत्तर</span></div>
+      <div class="sc-item"><strong id="scNegDeduct">0.00</strong><span>नेगेटिव कटौती</span></div>
+      <div class="sc-item net"><strong id="scNetScore">0.00</strong><span>कुल नेट स्कोर</span></div>
+      <div class="sc-item"><strong id="scAccuracy">0%</strong><span>शुद्धता (Accuracy)</span></div>
+    </div>
+    <div class="scorecard-actions">
+      <a class="wrong-page-btn" href="Wrong_Questions_Practice.html">सभी गलत प्रश्न अलग पेज पर दोबारा हल करें →</a>
+      <button onclick="document.getElementById('filter-select').value='wrong'; renderQuiz();">केवल गलत प्रश्न यहीं देखें</button>
+      <button class="danger-btn" onclick="resetQuiz()">नया टेस्ट शुरू करें (Reset)</button>
+    </div>
+  </div>
+</div>
+
+<div class="container" id="quiz-container"></div>
+
+<div class="bottom-submit-bar">
+  <a class="index-btn" href="index.html" style="color:#0f172a;background:#e2e8f0;border-color:#cbd5e1;">← मास्टर इंडेक्स पर लौटें</a>
+  <button class="submit-btn" onclick="submitTest()" style="padding:11px 22px;font-size:0.95rem;">टेस्ट सबमिट करें और स्कोर कार्ड देखें ✓</button>
+</div>
+
+<script>
+const QUIZ_DATA = [{"q": "भारतीय पुरातत्व सर्वेक्षण (ASI) विभाग स्थायी रूप से किस वर्ष स्थापित/स्थायी किया गया था?", "options": ["1902", "1904", "1906", "1911"], "ans": 2, "exp": "1861 में स्थापित ASI को 1906 ई. में स्थायी विभाग बनाया गया।"}, {"q": "मध्य पुरापाषाण काल को 'फलक संस्कृति' क्यों कहा जाता है?", "options": ["शल्क/फलक उपकरणों की अधिकता के कारण", "ताँबे के फलकों के कारण", "लोहे के हलों के कारण", "चाक के बर्तनों के कारण"], "ans": 0, "exp": "जैस्पर, चर्ट और फ्लिंट से बने शल्क/फलक औजारों की अधिकता के कारण इसे फलक संस्कृति कहते हैं।"}, {"q": "सिंधु घाटी सभ्यता के किस स्थल से तीन नगर-विभाजन (दुर्ग, मध्य नगर, निचला नगर) के साक्ष्य मिले हैं?", "options": ["हड़प्पा", "मोहनजोदड़ो", "धौलावीरा", "कालीबंगा"], "ans": 2, "exp": "धौलावीरा तीन भागों (गढ़ी, मध्य नगर, निचला नगर) में विभाजित था।"}, {"q": "ऋग्वेद में 'दशराज्ञ युद्ध' किस नदी के तट पर लड़ा गया था?", "options": ["सिंधु", "परुष्णी (रावी)", "वितस्ता (झेलम)", "विपाशा (व्यास)"], "ans": 1, "exp": "दशराज्ञ युद्ध परुष्णी (रावी) नदी के तट पर राजा सुदास और दस राजाओं के संघ के मध्य हुआ था।"}, {"q": "किस चोल शासक ने 'गंगैकोण्डचोल' की उपाधि धारण की थी?", "options": ["राजराज प्रथम", "राजेन्द्र चोल प्रथम", "विजयालय", "कुलोत्तुंग प्रथम"], "ans": 1, "exp": "राजेन्द्र चोल प्रथम ने उत्तर भारत अभियान के बाद 'गंगैकोण्डचोल' की उपाधि धारण की।"}];
+const STORAGE_KEY = "prachin_itihas_upgraded_demo_upgraded_v2";
+const WRONG_BANK_KEY = "wrong_questions_bank_v1";
+let userAnswers = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+
+function saveProgress() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(userAnswers));
+}
+
+function logWrongQuestion(qIdx, optIdx) {
+  const item = QUIZ_DATA[qIdx];
+  if (!item || optIdx === item.ans) return;
+  try {
+    const bank = JSON.parse(localStorage.getItem(WRONG_BANK_KEY) || "[]");
+    const entryId = STORAGE_KEY + "_q_" + qIdx;
+    const entry = {
+      id: entryId,
+      setKey: STORAGE_KEY,
+      setTitle: document.title,
+      qNumber: qIdx + 1,
+      q: item.q,
+      options: item.options,
+      ans: item.ans,
+      exp: item.exp || "",
+      wrongChosen: optIdx,
+      retryChosen: undefined,
+      resolved: false
+    };
+    const existing = bank.findIndex(x => x.id === entryId);
+    if (existing >= 0) bank[existing] = entry;
+    else bank.push(entry);
+    localStorage.setItem(WRONG_BANK_KEY, JSON.stringify(bank));
+  } catch (e) {
+    console.error("Wrong bank error:", e);
+  }
+}
+
+function computeMetrics() {
+  let correct = 0;
+  let wrong = 0;
+  const neg = parseFloat(document.getElementById("neg-marking").value);
+  Object.keys(userAnswers).forEach(idx => {
+    const qObj = QUIZ_DATA[idx];
+    if (!qObj) return;
+    if (userAnswers[idx] === qObj.ans) correct++;
+    else wrong++;
+  });
+  const attempted = correct + wrong;
+  const negDeduct = wrong * neg;
+  const netScore = correct - negDeduct;
+  const accuracy = attempted > 0 ? ((correct / attempted) * 100).toFixed(1) : "0.0";
+  return { total: QUIZ_DATA.length, attempted, correct, wrong, negDeduct, netScore, accuracy };
+}
+
+function updateStats() {
+  const m = computeMetrics();
+  document.getElementById("attempted-count").textContent = m.attempted;
+  document.getElementById("correct-count").textContent = m.correct;
+  document.getElementById("wrong-count").textContent = m.wrong;
+  document.getElementById("net-score").textContent = m.netScore.toFixed(2);
+}
+
+function submitTest() {
+  const m = computeMetrics();
+  document.getElementById("scTotal").textContent = m.total;
+  document.getElementById("scAttempted").textContent = m.attempted;
+  document.getElementById("scCorrect").textContent = m.correct;
+  document.getElementById("scWrong").textContent = m.wrong;
+  document.getElementById("scNegDeduct").textContent = "-" + m.negDeduct.toFixed(2);
+  document.getElementById("scNetScore").textContent = m.netScore.toFixed(2);
+  document.getElementById("scAccuracy").textContent = m.accuracy + "%";
+
+  const accNum = parseFloat(m.accuracy);
+  let remark = "अभ्यास जारी रखें";
+  if (m.attempted === 0) remark = "अभी कोई प्रश्न हल नहीं किया गया";
+  else if (accNum >= 80) remark = "उत्कृष्ट प्रदर्शन (Excellent)";
+  else if (accNum >= 60) remark = "अच्छा प्रदर्शन (Good)";
+  else if (accNum >= 40) remark = "औसत — गलत प्रश्नों का पुनरावलोकन करें";
+  else remark = "सुधार की आवश्यकता — गलत प्रश्न पेज खोलें";
+
+  document.getElementById("remarkBadge").textContent = remark;
+  const box = document.getElementById("scorecardBox");
+  box.classList.add("show");
+  box.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function selectOption(qIdx, optIdx) {
+  if (userAnswers[qIdx] !== undefined) return;
+  userAnswers[qIdx] = optIdx;
+  if (optIdx !== QUIZ_DATA[qIdx].ans) {
+    logWrongQuestion(qIdx, optIdx);
+  }
+  saveProgress();
+  updateStats();
+  renderCardState(qIdx);
+}
+
+function renderCardState(qIdx) {
+  const card = document.getElementById("q-card-" + qIdx);
+  if (!card) return;
+  const chosen = userAnswers[qIdx];
+  const correctIdx = QUIZ_DATA[qIdx].ans;
+  const buttons = card.querySelectorAll(".opt-btn");
+  buttons.forEach((btn, idx) => {
+    btn.disabled = true;
+    if (idx === correctIdx) btn.classList.add("correct");
+    else if (idx === chosen) btn.classList.add("wrong");
+  });
+  const exp = document.getElementById("exp-" + qIdx);
+  if (exp) exp.classList.add("show");
+}
+
+function renderQuiz() {
+  const container = document.getElementById("quiz-container");
+  const filter = document.getElementById("filter-select").value;
+  container.innerHTML = "";
+  const labels = ["(A)", "(B)", "(C)", "(D)"];
+  let shownCount = 0;
+
+  QUIZ_DATA.forEach((item, idx) => {
+    const chosen = userAnswers[idx];
+    if (filter === "unanswered" && chosen !== undefined) return;
+    if (filter === "wrong" && (chosen === undefined || chosen === item.ans)) return;
+    if (filter === "correct" && (chosen === undefined || chosen !== item.ans)) return;
+
+    shownCount++;
+    const card = document.createElement("div");
+    card.className = "q-card";
+    card.id = "q-card-" + idx;
+
+    let optsHtml = "";
+    item.options.forEach((opt, oIdx) => {
+      optsHtml += `<button class="opt-btn" onclick="selectOption(${idx}, ${oIdx})">
+        <span class="opt-label">${labels[oIdx]}</span>
+        <span>${opt}</span>
+      </button>`;
+    });
+
+    card.innerHTML = `
+      <div class="q-header">
+        <span>प्रश्न #${idx + 1}</span>
+        <span>प्राचीन इतिहास</span>
+      </div>
+      <div class="q-text">${item.q}</div>
+      <div class="options">${optsHtml}</div>
+      <div class="explanation" id="exp-${idx}"><strong>व्याख्या:</strong> ${item.exp}</div>
+    `;
+    container.appendChild(card);
+
+    if (chosen !== undefined) {
+      renderCardState(idx);
+    }
+  });
+
+  if (shownCount === 0) {
+    container.innerHTML = `<div class="q-card" style="text-align:center;color:#64748b;">इस फ़िल्टर में कोई प्रश्न उपलब्ध नहीं है।</div>`;
+  }
+}
+
+function resetQuiz() {
+  if (confirm("क्या आप वाकई इस टेस्ट का स्कोर और उत्तर रीसेट करना चाहते हैं?")) {
+    userAnswers = {};
+    saveProgress();
+    updateStats();
+    document.getElementById("scorecardBox").classList.remove("show");
+    renderQuiz();
+  }
+}
+
+updateStats();
+renderQuiz();
+</script>
+</body>
+</html>
