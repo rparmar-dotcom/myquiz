@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>प्राचीन इतिहास — मास्टर इंडेक्स (सभी क्विज़ सेट व गलत प्रश्न बैंक)</title>
+<style>
+  :root {
+    --primary: #1e293b;
+    --accent: #2563eb;
+    --danger: #dc2626;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { background: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 60px; }
+  header {
+    background: linear-gradient(135deg, #0f172a, #1d4ed8);
+    color: white;
+    padding: 28px 20px;
+    text-align: center;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+  }
+  header h1 { font-size: 1.65rem; font-weight: 800; margin-bottom: 6px; }
+  header p { font-size: 0.95rem; opacity: 0.92; max-width: 820px; margin: 0 auto 16px; }
+  .wrong-banner-btn {
+    display: inline-block;
+    background: #dc2626;
+    color: #fff;
+    text-decoration: none;
+    padding: 10px 18px;
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    box-shadow: 0 3px 10px rgba(220,38,38,0.35);
+    transition: all 0.2s;
+  }
+  .wrong-banner-btn:hover { background: #b91c1c; transform: translateY(-1px); }
+  .summary-strip {
+    max-width: 1000px;
+    margin: -18px auto 20px;
+    padding: 0 15px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+  }
+  .sum-box {
+    background: white;
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    border-bottom: 4px solid var(--accent);
+  }
+  .sum-box.wrong-box { border-bottom-color: var(--danger); }
+  .sum-box strong { display: block; font-size: 1.35rem; color: var(--accent); }
+  .sum-box.wrong-box strong { color: var(--danger); }
+  .sum-box span { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+  .container { max-width: 1000px; margin: 0 auto; padding: 10px 15px; }
+  .search-box {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1.5px solid #cbd5e1;
+    font-size: 0.98rem;
+    margin-bottom: 20px;
+    background: white;
+  }
+  .topic-section {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    border: 1px solid #e2e8f0;
+  }
+  .topic-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .badge {
+    background: #dbeafe;
+    color: #1e40af;
+    font-size: 0.8rem;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+  .parts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 12px;
+  }
+  .part-link {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-decoration: none;
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 14px;
+    color: var(--text);
+    transition: all 0.2s;
+  }
+  .part-link:hover {
+    border-color: var(--accent);
+    background: #eff6ff;
+    transform: translateY(-2px);
+  }
+  .part-link .p-name { font-weight: 700; font-size: 0.98rem; color: #1e3a8a; }
+  .part-link .p-meta { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+  .part-link .p-cta { font-size: 0.82rem; font-weight: 700; color: var(--accent); margin-top: 10px; }
+  .note-box {
+    background: #fffbeb;
+    border-left: 4px solid #f59e0b;
+    padding: 14px 16px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    color: #78350f;
+    margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>प्राचीन इतिहास — संपूर्ण क्विज़ मास्टर इंडेक्स</h1>
+  <p>सभी टॉपिक्स के ऑफ़लाइन/लाइव अभ्यास क्विज़ सेट व गलत प्रश्नों का अलग पुनरावलोकन पेज</p>
+  <a class="wrong-banner-btn" href="Wrong_Questions_Practice.html">✖ गलत प्रश्न (Wrong Questions) पेज खोलें &amp; दोबारा हल करें</a>
+</header>
+
+<div class="summary-strip">
+  <div class="sum-box"><strong>9</strong><span>कुल टॉपिक्स</span></div>
+  <div class="sum-box wrong-box"><strong id="wrongTotalCount">0</strong><span>सेव किए गए गलत प्रश्न</span></div>
+  <div class="sum-box"><strong>~100</strong><span>औसत प्रश्न प्रति पार्ट</span></div>
+  <div class="sum-box"><strong>100%</strong><span>लाइव व ऑफ़लाइन तैयार</span></div>
+</div>
+
+<div class="container">
+  <input type="text" id="searchInput" class="search-box" onkeyup="filterTopics()" placeholder="टॉपिक या पार्ट खोजें (जैसे: सिन्धु, वैदिक, मौर्य, गुप्त, चोल, विविध)...">
+
+  <div class="topic-section" data-search="1 प्रागैतिहासिक संस्कृतियाँ पाषाण ताम्रपाषाण">
+    <div class="topic-title">
+      <span>1. भारतीय प्रागैतिहासिक संस्कृतियों की प्रमुख विशेषताएँ</span>
+      <span class="badge">200 प्रश्न • 2 पार्ट्स</span>
+    </div>
+    <div class="parts-grid">
+      <a class="part-link" href="Bhartiya_Pragaitihasik_Sanskritiyan_Part1_100Q.html">
+        <span class="p-name">Part 1 (100 प्रश्न)</span>
+        <span class="p-meta">Bhartiya_Pragaitihasik_Sanskritiyan_Part1_100Q.html</span>
+        <span class="p-cta">क्विज़ खोलें →</span>
+      </a>
+      <a class="part-link" href="Bhartiya_Pragaitihasik_Sanskritiyan_Part2_100Q.html">
+        <span class="p-name">Part 2 (86 + 14 = 100 प्रश्न)</span>
+        <span class="p-meta">Bhartiya_Pragaitihasik_Sanskritiyan_Part2_100Q.html</span>
+        <span class="p-cta">क्विज़ खोलें →</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="topic-section" data-search="2 सिन्धु घाटी सभ्यता हड़प्पा मोहनजोदड़ो लोथल धौलावीरा">
+    <div class="topic-title">
+      <span>2. सिन्धु घाटी सभ्यता की प्रमुख विशेषताएँ</span>
+      <span class="badge">209 प्रश्न • 2 पार्ट्स</span>
+    </div>
+    <div class="parts-grid">
+      <a class="part-link" href="Sindhu_Ghati_Sabhyata_Part1_105Q.html">
+        <span class="p-name">Part 1 (105 प्रश्न)</span>
+        <span class="p-meta">Sindhu_Ghati_Sabhyata_Part1_105Q.html</span>
+        <span class="p-cta">क्विज़ खोलें →</span>
+      </a>
+      <a class="part-link" href="Sindhu_Ghati_Sabhyata_Part2_104Q.html">
+        <span class="p-name">Part 2 (104 प्रश्न)</span>
+        <span class="p-meta">Sindhu_Ghati_Sabhyata_Part2_104Q.html</span>
+        <span class="p-cta">क्विज़ खोलें →</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="topic-section" data-search="3 पूर्व-वैदिक उत्तर वैदिक ऋग्वेद उपनिषद ब्राह्मण">
+    <div class="topic-title">
+      <span>3. पूर्व-वैदिक एवं उत्तर-वैदिक काल में परिवर्तन</span>
+      <span class="badge">257 प्रश्न • 3 पार्ट्स</span>
+    </div>
+    <div class="parts-grid">
+      <a class="part-link" href="Purva_Evam_Uttar_Vaidik_Kal_Part1_90Q.html">
+        <span class="p-name">Part 1 (90 प्रश्न)</span>
+        <span class="p-meta">Purva_Evam_Uttar_Vaidik_Kal_Part1_90Q.html</span>
+        <span class="p-cta">क्विज़ खोलें →</span>
+      </a>
+      <a class="part-link" href="Purva_Evam_Uttar_Vaidik_Kal_Part2_85Q.html">
+        <span class="p-name">Part 2 (85 प्रश्न)</span>
+        <span class="p-meta">Purva_Evam_Uttar_Vaidik_Kal_Part2_85Q.html</span>
+        <span class="p-cta">क्विज़ खोलें →</span>
+      </a>
+      <a class="part-link" href="Purva_Evam_Uttar_Vaidik_Kal_Part3_82Q.html">
+        <span class="p-name">Part 3 (82 प्रश्न)</span>
+        <span class="p-meta">Purva_Evam_Uttar_Vaidik_Kal_Part3_82Q.html</span>
+        <span class="p-cta">क्विज़ खोलें →</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="topic-section" data-search="4 जैन धर्म बौद्ध धर्म वैष्णव शैव महाजनपद">
+    <div class="topic-title">
+      <span>4. जैन, बौद्ध, वैष्णव, शैव धर्म एवं महाजनपद</span>
+      <span class="badge">359 प्रश्न • 4 पार्ट्स</span>
+    </div>
+    <div class="parts-grid">
+      <a class="part-link" href="Topic4_Jain_Bauddh_Vaishnav_Shaiv_Mahajanapad_Part1_90Q.html">
+        <span class="p-name">Part 1 (90 प्रश्न)</span>
+        <span class="p-meta">Topic4_Jain_Bauddh_Vaishnav_Shaiv_Mahajanapad_Part1_90Q.html</span>
+        <span class="p-cta">क्विज़ खोलें →</span>
+      </a>
+      <a class="part-link" href="Topic4_Jain_Bauddh_Vaishnav_Shaiv_Mahajanapad_Part2_90Q.html">
+        <span class="p-name">Part 2 (90 प्रश्न)</span>
+        <span class="p-meta">Topic4_Jain_Bauddh_Vaishnav_Shaiv_Mahajanapad_Part2_90Q.html</span>
+        <span class="p-cta">क्विज़ खोलें →</span>
+      </a>
+      <a class="part-link" href="Topic4_Jain_Bauddh_Vaishnav_Shaiv_Mahajanapad_Part3_90Q.html">
+        <span class="p-name">Part 3 (90 प्रश्न)</span>
+        <span class="p-meta">Topic4_Jain_Bauddh_Vaishnav_Shaiv_Mahajanapad_Part3_90Q.html</span>
+        <span class="p-cta">क्विज़ खोलें →</span>
+      </a>
+      <a class="part-link" href="Topic4_Jain_Bauddh_Vaishnav_Shaiv_Mahajanapad_Part4_89Q.html">
+        <span class="p-name">Part 4 (89 प्रश्न)</span>
+        <span class="p-meta">Topic4_Jain_Bauddh_Vaishnav_Shaiv_Mahajanapad_Part4_89Q.html</span>
+        <span class="p-cta">क्विज़ खोलें →</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="topic-section" data-search="5 मौर्यकाल मौर्योत्तर काल अशोक चन्द्रगुप्त शुंग कुषाण सातवाहन">
+    <div class="topic-title">
+      <span>5. मौर्यकाल एवं मौर्योत्तर काल</span>
+      <span class="badge">384 प्रश्न • 4 पार्ट्स</span>
+    </div>
+    <div class="parts-grid">
+      <a class="part-link" href="Topic5_Maurya_Evam_Mauryottar_Kal_Part1_96Q.html">
+        <span class="p-name">Part 1 (96 प्रश्न)</span>
+        <span class="p-meta">Topic5_Maurya_Evam_Mauryottar_Kal_Part1_96Q.html</span>
+        <span class="p-cta">क्विज़ खोलें →</span>
+      </a>
+      <a class="part-link" href="Topic5_Maurya_Evam_Mauryottar_Kal_Part2_96Q.html">
+        <span class="p-name">Part 2 (96 प्रश्न)</span>
+        <span class="p-meta">Topic5_Maurya_Evam_Mauryottar_Kal_Part2_96Q.html</span>
+        <span class="p-cta">क्विज़ खोलें →</span>
+      </a>
+      <a class="part-link" href="Topic5_Maurya_Evam_Mauryottar_Kal_Part3_96Q.html">
+        <span class="p-name">Part 3 (96 प्रश्न)</span>
+        <span class="p-meta">Topic5_Maurya_Evam_Mauryottar_Kal_Part3_96Q.html</span>
+        <span class="p-cta">क्विज़ खोलें →</span>
+      </a>
+      <a class="part-link" href="Topic5_Maurya_Evam_Mauryottar_Kal_Part4_96Q.html">
+        <span class="p-name">Part 4 (96 प्रश्न)</span>
+        <span class="p-meta">Topic5_Maurya_Evam_Mauryottar_Kal_Part4_96Q.html</span>
+        <span class="p-cta">क्विज़ खोलें →</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="topic-section" data-search="6 गुप्त गुप्तोत्तर काल समुद्रगुप्त चन्द्रगुप्त हर्षवर्धन">
+    <div class="topic-title">
+      <span>6. गुप्त एवं गुप्तोत्तर काल</span>
+      <span class="badge">237 प्रश्न • 3 पार्ट्स</span>
+    </div>
+    <div class="parts-grid">
+      <a class="part-link" href="Topic6_Gupta_Evam_Guptottar_Kal_Part1_79Q.html">
+        <span class="p-name">Part 1 (79 प्रश्न)</span>
+        <span class="p-meta">Topic6_Gupta_Evam_Guptottar_Kal_Part1_79Q.html</span>
+        <span class="p-cta">क्विज़ खोलें →</span>
+      </a>
+      <a class="part-link" href="Topic6_Gupta_Evam_Guptottar_Kal_Part2_79Q.html">
+        <span class="p-name">Part 2 (79 प्रश्न)</span>
+        <span class="p-meta">Topic6_Gupta_Evam_Guptottar_Kal_Part2_79Q.html</span>
+        <span class="p-cta">क्विज़ खोलें →</span>
+      </a>
+      <a class="part-link" href="Topic6_Gupta_Evam_Guptottar_Kal_Part3_79Q.html">
+        <span class="p-name">Part 3 (79 प्रश्न)</span>
+        <span class="p-meta">Topic6_Gupta_Evam_Guptottar_Kal_Part3_79Q.html</span>
+        <span class="p-cta">क्विज़ खोलें →</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="topic-section" data-search="7 चोल काल राजराज राजेन्द्र नटराज बृहदीश्वर">
+    <div class="topic-title">
+      <span>7. चोल काल</span>
+      <span class="badge">51 प्रश्न • 1 पार्ट</span>
+    </div>
+    <div class="parts-grid">
+      <a class="part-link" href="Topic7_Chola_Kal_51Q.html">
+        <span class="p-name">Complete Set (51 प्रश्न)</span>
+        <span class="p-meta">Topic7_Chola_Kal_51Q.html</span>
+        <span class="p-cta">क्विज़ खोलें →</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="topic-section" data-search="8 विदेशी आक्रमण सिकंदर हिन्द-यवन शक कुषाण हूण">
+    <div class="topic-title">
+      <span>8. विदेशी आक्रमण</span>
+      <span class="badge">69 प्रश्न • 1 पार्ट</span>
+    </div>
+    <div class="parts-grid">
+      <a class="part-link" href="Topic8_Videshi_Aakraman_69Q.html">
+        <span class="p-name">Complete Set (69 प्रश्न)</span>
+        <span class="p-meta">Topic8_Videshi_Aakraman_69Q.html</span>
+        <span class="p-cta">क्विज़ खोलें →</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="topic-section" data-search="9 विविध प्राचीन इतिहास दर्शन संगम साहित्य मंदिर स्थापत्य">
+    <div class="topic-title">
+      <span>9. विविध (प्राचीन इतिहास)</span>
+      <span class="badge">362 प्रश्न • 4 पार्ट्स</span>
+    </div>
+    <div class="parts-grid">
+      <a class="part-link" href="Topic9_Vividh_Prachin_Itihas_Part1_91Q.html">
+        <span class="p-name">Part 1 (91 प्रश्न)</span>
+        <span class="p-meta">Topic9_Vividh_Prachin_Itihas_Part1_91Q.html</span>
+        <span class="p-cta">क्विज़ खोलें →</span>
+      </a>
+      <a class="part-link" href="Topic9_Vividh_Prachin_Itihas_Part2_91Q.html">
+        <span class="p-name">Part 2 (91 प्रश्न)</span>
+        <span class="p-meta">Topic9_Vividh_Prachin_Itihas_Part2_91Q.html</span>
+        <span class="p-cta">क्विज़ खोलें →</span>
+      </a>
+      <a class="part-link" href="Topic9_Vividh_Prachin_Itihas_Part3_90Q.html">
+        <span class="p-name">Part 3 (90 प्रश्न)</span>
+        <span class="p-meta">Topic9_Vividh_Prachin_Itihas_Part3_90Q.html</span>
+        <span class="p-cta">क्विज़ खोलें →</span>
+      </a>
+      <a class="part-link" href="Topic9_Vividh_Prachin_Itihas_Part4_90Q.html">
+        <span class="p-name">Part 4 (90 प्रश्न)</span>
+        <span class="p-meta">Topic9_Vividh_Prachin_Itihas_Part4_90Q.html</span>
+        <span class="p-cta">क्विज़ खोलें →</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="note-box">
+    <strong>सुझाव:</strong> GitHub Pages या लोकल फ़ोल्डर में सभी HTML फ़ाइलें एक ही स्थान पर रखें, ताकि क्विज़ में गलत क्लिक किए गए प्रश्न <strong>Wrong_Questions_Practice.html</strong> पर अपने-आप दिखाई दें और आप उन्हें दोबारा हल कर सकें।
+  </div>
+</div>
+
+<script>
+function updateWrongBadge() {
+  try {
+    const bank = JSON.parse(localStorage.getItem("wrong_questions_bank_v1") || "[]");
+    document.getElementById("wrongTotalCount").textContent = bank.length;
+  } catch (e) {
+    document.getElementById("wrongTotalCount").textContent = "0";
+  }
+}
+
+function filterTopics() {
+  const q = document.getElementById("searchInput").value.toLowerCase().trim();
+  document.querySelectorAll(".topic-section").forEach(sec => {
+    const hay = (sec.getAttribute("data-search") + " " + sec.innerText).toLowerCase();
+    sec.style.display = hay.includes(q) ? "" : "none";
+  });
+}
+
+updateWrongBadge();
+</script>
+</body>
+</html>

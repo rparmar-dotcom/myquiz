@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>गलत प्रश्नों का पुनरावलोकन एवं पुनः हल (Wrong Questions Re-Solve)</title>
+<style>
+  :root {
+    --primary: #991b1b;
+    --primary-light: #dc2626;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --correct-bg: #dcfce7;
+    --correct-border: #16a34a;
+    --wrong-bg: #fee2e2;
+    --wrong-border: #dc2626;
+    --accent: #1d4ed8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { background: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 60px; }
+  header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: white;
+    padding: 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.14);
+  }
+  .header-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .title-box h1 { font-size: 1.25rem; font-weight: 800; }
+  .title-box p { font-size: 0.85rem; opacity: 0.92; }
+  .stats-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    background: rgba(255,255,255,0.16);
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+  .pill { padding: 3px 9px; border-radius: 6px; }
+  .pill-wrong { background: #fef2f2; color: #991b1b; }
+  .pill-fixed { background: #16a34a; color: #fff; }
+  .pill-left { background: #f59e0b; color: #111; }
+
+  .toolbar {
+    max-width: 960px;
+    margin: 18px auto 12px;
+    padding: 0 15px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .tool-group { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  select, button {
+    padding: 9px 14px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    background: #fff;
+    color: var(--text);
+    transition: all 0.18s;
+  }
+  button.btn-blue { background: var(--accent); color: #fff; border: none; }
+  button.btn-blue:hover { background: #1e40af; }
+  button.btn-green { background: #16a34a; color: #fff; border: none; }
+  button.btn-green:hover { background: #15803d; }
+  button.btn-red { background: #dc2626; color: #fff; border: none; }
+  button.btn-red:hover { background: #b91c1c; }
+
+  .container { max-width: 960px; margin: 0 auto; padding: 8px 15px; }
+  .q-card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid #dc2626;
+  }
+  .q-card.resolved { border-left-color: #16a34a; }
+  .q-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 0.84rem;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .q-text {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-bottom: 14px;
+    white-space: pre-line;
+  }
+  .options { display: flex; flex-direction: column; gap: 9px; }
+  .opt-btn {
+    text-align: left;
+    padding: 12px 15px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 9px;
+    background: #f8fafc;
+    font-size: 0.96rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: #eff6ff; }
+  .opt-btn:disabled { cursor: default; }
+  .opt-btn.correct {
+    background: var(--correct-bg);
+    border-color: var(--correct-border);
+    color: #14532d;
+    font-weight: 700;
+  }
+  .opt-btn.wrong {
+    background: var(--wrong-bg);
+    border-color: var(--wrong-border);
+    color: #7f1d1d;
+    font-weight: 700;
+  }
+  .opt-label { font-weight: 700; min-width: 24px; }
+  .card-actions {
+    margin-top: 12px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .explanation {
+    margin-top: 12px;
+    padding: 12px 15px;
+    background: #f0f9ff;
+    border-left: 4px solid #0284c7;
+    border-radius: 6px;
+    font-size: 0.92rem;
+    color: #0c4a6e;
+    display: none;
+  }
+  .explanation.show { display: block; }
+  .empty-state {
+    background: #fff;
+    border-radius: 14px;
+    padding: 36px 20px;
+    text-align: center;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  .empty-state h2 { color: #166534; margin-bottom: 8px; }
+  .empty-state p { color: var(--muted); max-width: 620px; margin: 0 auto 16px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="title-box">
+      <h1>गलत प्रश्नों का पुनरावलोकन एवं पुनः हल (Wrong Questions Bank)</h1>
+      <p>टेस्ट के दौरान गलत हुए सभी प्रश्न यहाँ अलग से दिखते हैं — दोबारा हल करें और सुधारें</p>
+    </div>
+    <div class="stats-bar">
+      <span class="pill pill-wrong">कुल गलत प्रश्न: <span id="totalWrong">0</span></span>
+      <span class="pill pill-fixed">दोबारा सही किए: <span id="fixedCount">0</span></span>
+      <span class="pill pill-left">बाकी: <span id="remainingCount">0</span></span>
+    </div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="tool-group">
+    <label for="setFilter" style="font-size:0.9rem;font-weight:700;">क्विज़ सेट चुनें:</label>
+    <select id="setFilter" onchange="renderWrongPage()">
+      <option value="all">सभी क्विज़ सेट के गलत प्रश्न</option>
+    </select>
+    <select id="statusFilter" onchange="renderWrongPage()">
+      <option value="all">सभी (सुधारे हुए + बाकी)</option>
+      <option value="pending">केवल अभी तक गलत/बाकी प्रश्न</option>
+      <option value="resolved">केवल दोबारा सही किए गए प्रश्न</option>
+    </select>
+  </div>
+  <div class="tool-group">
+    <button class="btn-green" onclick="retryAllWrong()">सभी गलत प्रश्न फिर से हल करें</button>
+    <button class="btn-red" onclick="clearWrongHistory()">गलत प्रश्नों की सूची साफ़ करें</button>
+  </div>
+</div>
+
+<div class="container" id="wrongContainer"></div>
+
+<script>
+// Reads wrong questions captured by any quiz page in localStorage under "wrong_questions_bank_v1"
+// Each entry: { id, setKey, setTitle, qNumber, q, options, ans, exp, wrongChosen, retryChosen, resolved }
+const WRONG_BANK_KEY = "wrong_questions_bank_v1";
+let wrongBank = JSON.parse(localStorage.getItem(WRONG_BANK_KEY) || "[]");
+
+function saveWrongBank() {
+  localStorage.setItem(WRONG_BANK_KEY, JSON.stringify(wrongBank));
+}
+
+function populateSetDropdown() {
+  const select = document.getElementById("setFilter");
+  const prev = select.value;
+  const sets = {};
+  wrongBank.forEach(item => {
+    sets[item.setKey] = item.setTitle || item.setKey;
+  });
+  select.innerHTML = `<option value="all">सभी क्विज़ सेट के गलत प्रश्न</option>`;
+  Object.keys(sets).forEach(k => {
+    const opt = document.createElement("option");
+    opt.value = k;
+    opt.textContent = sets[k];
+    select.appendChild(opt);
+  });
+  if (sets[prev]) select.value = prev;
+}
+
+function updateSummary() {
+  const total = wrongBank.length;
+  const fixed = wrongBank.filter(x => x.resolved === true).length;
+  const rem = total - fixed;
+  document.getElementById("totalWrong").textContent = total;
+  document.getElementById("fixedCount").textContent = fixed;
+  document.getElementById("remainingCount").textContent = rem;
+}
+
+function retryQuestion(itemId) {
+  const item = wrongBank.find(x => x.id === itemId);
+  if (!item) return;
+  item.retryChosen = undefined;
+  item.resolved = false;
+  saveWrongBank();
+  updateSummary();
+  renderWrongPage();
+}
+
+function selectRetryOption(itemId, optIdx) {
+  const item = wrongBank.find(x => x.id === itemId);
+  if (!item || item.retryChosen !== undefined) return;
+  item.retryChosen = optIdx;
+  item.resolved = (optIdx === item.ans);
+  saveWrongBank();
+  updateSummary();
+  renderWrongPage();
+}
+
+function retryAllWrong() {
+  if (wrongBank.length === 0) return;
+  wrongBank.forEach(item => {
+    item.retryChosen = undefined;
+    item.resolved = false;
+  });
+  saveWrongBank();
+  updateSummary();
+  renderWrongPage();
+}
+
+function clearWrongHistory() {
+  if (wrongBank.length === 0) return;
+  if (confirm("क्या आप सेव किए गए सभी गलत प्रश्नों की सूची हटाना चाहते हैं?")) {
+    wrongBank = [];
+    saveWrongBank();
+    populateSetDropdown();
+    updateSummary();
+    renderWrongPage();
+  }
+}
+
+function renderWrongPage() {
+  populateSetDropdown();
+  updateSummary();
+  const container = document.getElementById("wrongContainer");
+  const setFilter = document.getElementById("setFilter").value;
+  const statusFilter = document.getElementById("statusFilter").value;
+  const labels = ["(A)", "(B)", "(C)", "(D)"];
+
+  const filtered = wrongBank.filter(item => {
+    if (setFilter !== "all" && item.setKey !== setFilter) return false;
+    if (statusFilter === "pending" && item.resolved === true) return false;
+    if (statusFilter === "resolved" && item.resolved !== true) return false;
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <h2>कोई गलत प्रश्न नहीं मिला!</h2>
+        <p>जब आप किसी भी क्विज़ टेस्ट में कोई गलत विकल्प चुनेंगे, तो वह प्रश्न अपने-आप इस पेज पर आ जाएगा ताकि आप उसे अलग से दोबारा हल कर सकें।</p>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = "";
+  filtered.forEach((item, idx) => {
+    const card = document.createElement("div");
+    card.className = "q-card" + (item.resolved ? " resolved" : "");
+
+    const statusBadge = item.resolved
+      ? `<span style="color:#15803d;">✔ दोबारा सही हल किया गया</span>`
+      : `<span style="color:#b91c1c;">✖ पुनः हल करने के लिए उपलब्ध</span>`;
+
+    let optsHtml = "";
+    item.options.forEach((opt, oIdx) => {
+      let cls = "opt-btn";
+      let disabled = "";
+      if (item.retryChosen !== undefined) {
+        disabled = "disabled";
+        if (oIdx === item.ans) cls += " correct";
+        else if (oIdx === item.retryChosen) cls += " wrong";
+      }
+      optsHtml += `<button class="${cls}" ${disabled} onclick="selectRetryOption('${item.id}', ${oIdx})">
+        <span class="opt-label">${labels[oIdx]}</span>
+        <span>${opt}</span>
+      </button>`;
+    });
+
+    const prevWrongText = (typeof item.wrongChosen === "number" && item.options[item.wrongChosen])
+      ? `पिछला गलत उत्तर: <strong>${labels[item.wrongChosen]} ${item.options[item.wrongChosen]}</strong>`
+      : "";
+
+    const expClass = item.retryChosen !== undefined ? "explanation show" : "explanation";
+
+    card.innerHTML = `
+      <div class="q-meta">
+        <span>गलत प्रश्न #${idx + 1} • ${item.setTitle || ""} (मूल प्रश्न #${item.qNumber || ""})</span>
+        ${statusBadge}
+      </div>
+      <div class="q-text">${item.q}</div>
+      <div style="font-size:0.85rem;color:#991b1b;margin-bottom:10px;">${prevWrongText}</div>
+      <div class="options">${optsHtml}</div>
+      <div class="card-actions">
+        <button onclick="retryQuestion('${item.id}')">इस प्रश्न को फिर से हल करें</button>
+      </div>
+      <div class="${expClass}"><strong>व्याख्या:</strong> ${item.exp || ""}</div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+renderWrongPage();
+</script>
+</body>
+</html>
