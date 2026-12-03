@@ -1,0 +1,161 @@
+name: Upgrade Quiz Pages with Index, Submit and Score Card
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main", "master" ]
+
+permissions:
+  contents: write
+
+jobs:
+  upgrade-pages:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Add Index link, Submit button, Score Card and Wrong Question tracker to quiz HTML files
+        run: |
+          python3 - <<'EOF'
+          import os, re
+
+          INJECT_SCRIPT = '''<script>
+          (function() {
+            if (document.getElementById("upgraded-quiz-ui-v3")) return;
+            const marker = document.createElement("div");
+            marker.id = "upgraded-quiz-ui-v3";
+            marker.style.display = "none";
+            document.body.appendChild(marker);
+
+            // 1. Add Master Index link & Wrong Questions link in header if not present
+            const headerInner = document.querySelector("header .header-inner") || document.querySelector("header");
+            if (headerInner && !document.getElementById("topIndexNav")) {
+              const navDiv = document.createElement("div");
+              navDiv.id = "topIndexNav";
+              navDiv.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;width:100%;";
+              navDiv.innerHTML = `
+                <a href="index.html" style="background:rgba(255,255,255,0.2);color:#fff;text-decoration:none;padding:6px 12px;border-radius:7px;font-weight:700;font-size:0.86rem;border:1px solid rgba(255,255,255,0.35);">← मास्टर इंडेक्स</a>
+                <a href="Wrong_Questions_Practice.html" style="background:#dc2626;color:#fff;text-decoration:none;padding:6px 12px;border-radius:7px;font-weight:700;font-size:0.86rem;">✖ गलत प्रश्न (Wrong Page)</a>
+              `;
+              headerInner.prepend(navDiv);
+            }
+
+            // 2. Create Score Card panel above quiz container
+            const container = document.getElementById("quiz-container");
+            if (container && !document.getElementById("liveScoreCardPanel")) {
+              const panel = document.createElement("div");
+              panel.id = "liveScoreCardPanel";
+              panel.style.cssText = "max-width:900px;margin:14px auto;padding:0 15px;display:none;";
+              panel.innerHTML = `
+                <div style="background:#ffffff;border:2px solid #2563eb;border-radius:12px;padding:18px;box-shadow:0 6px 18px rgba(37,99,235,0.12);">
+                  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+                    <h2 style="font-size:1.15rem;color:#1e3a8a;font-weight:800;">📊 टेस्ट स्कोर कार्ड (Score Card)</h2>
+                    <span id="scRemarkTag" style="background:#dbeafe;color:#1e40af;padding:3px 10px;border-radius:999px;font-size:0.82rem;font-weight:700;"></span>
+                  </div>
+                  <div id="scDetailsGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px;"></div>
+                  <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                    <a href="Wrong_Questions_Practice.html" style="background:#dc2626;color:#fff;text-decoration:none;padding:8px 14px;border-radius:8px;font-weight:700;font-size:0.88rem;">गलत प्रश्न पेज पर दोबारा हल करें →</a>
+                    <a href="index.html" style="background:#1e293b;color:#fff;text-decoration:none;padding:8px 14px;border-radius:8px;font-weight:700;font-size:0.88rem;">← मास्टर इंडेक्स</a>
+                  </div>
+                </div>
+              `;
+              container.parentNode.insertBefore(panel, container);
+            }
+
+            // 3. Add Submit button in controls bar & bottom bar
+            const controls = document.querySelector(".controls");
+            if (controls && !document.getElementById("submitTestBtnTop")) {
+              const btn = document.createElement("button");
+              btn.id = "submitTestBtnTop";
+              btn.textContent = "टेस्ट सबमिट करें (Submit)";
+              btn.style.cssText = "background:#16a34a;color:#fff;border:none;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;";
+              btn.onclick = window.openScoreCard;
+              controls.appendChild(btn);
+            }
+
+            if (container && !document.getElementById("bottomActionBar")) {
+              const bbar = document.createElement("div");
+              bbar.id = "bottomActionBar";
+              bbar.style.cssText = "max-width:900px;margin:20px auto 30px;padding:0 15px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;";
+              bbar.innerHTML = `
+                <a href="index.html" style="background:#e2e8f0;color:#0f172a;text-decoration:none;padding:10px 16px;border-radius:8px;font-weight:700;font-size:0.9rem;">← मास्टर इंडेक्स</a>
+                <button onclick="window.openScoreCard()" style="background:#16a34a;color:#fff;border:none;padding:10px 18px;border-radius:8px;font-weight:700;font-size:0.9rem;cursor:pointer;">टेस्ट सबमिट करें व स्कोर कार्ड देखें ✓</button>
+              `;
+              container.parentNode.insertBefore(bbar, container.nextSibling);
+            }
+
+            window.openScoreCard = function() {
+              const total = (typeof QUIZ_DATA !== "undefined") ? QUIZ_DATA.length : 0;
+              const correct = parseInt((document.getElementById("correct-count") || {}).textContent || "0", 10);
+              const wrong = parseInt((document.getElementById("wrong-count") || {}).textContent || "0", 10);
+              const attempted = correct + wrong;
+              const netScore = (document.getElementById("net-score") || {}).textContent || "0.00";
+              const acc = attempted > 0 ? ((correct / attempted) * 100).toFixed(1) + "%" : "0.0%";
+
+              const grid = document.getElementById("scDetailsGrid");
+              if (grid) {
+                grid.innerHTML = `
+                  <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px;text-align:center;"><strong style="display:block;font-size:1.2rem;">${total}</strong><span style="font-size:0.78rem;color:#64748b;">कुल प्रश्न</span></div>
+                  <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px;text-align:center;"><strong style="display:block;font-size:1.2rem;">${attempted}</strong><span style="font-size:0.78rem;color:#64748b;">हल किए गए</span></div>
+                  <div style="background:#dcfce7;border:1px solid #86efac;border-radius:8px;padding:10px;text-align:center;"><strong style="display:block;font-size:1.2rem;color:#15803d;">${correct}</strong><span style="font-size:0.78rem;color:#166534;">सही उत्तर</span></div>
+                  <div style="background:#fee2e2;border:1px solid #fca5a5;border-radius:8px;padding:10px;text-align:center;"><strong style="display:block;font-size:1.2rem;color:#b91c1c;">${wrong}</strong><span style="font-size:0.78rem;color:#991b1b;">गलत उत्तर</span></div>
+                  <div style="background:#eff6ff;border:1px solid #93c5fd;border-radius:8px;padding:10px;text-align:center;"><strong style="display:block;font-size:1.2rem;color:#1d4ed8;">${netScore}</strong><span style="font-size:0.78rem;color:#1e40af;">नेट स्कोर</span></div>
+                  <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px;text-align:center;"><strong style="display:block;font-size:1.2rem;">${acc}</strong><span style="font-size:0.78rem;color:#64748b;">शुद्धता</span></div>
+                `;
+              }
+              const remarkEl = document.getElementById("scRemarkTag");
+              if (remarkEl) {
+                const num = parseFloat(acc);
+                remarkEl.textContent = attempted === 0 ? "अधूरा टेस्ट" : (num >= 75 ? "बेहतरीन स्कोर" : (num >= 50 ? "अच्छा प्रयास" : "गलत प्रश्न दोहराएँ"));
+              }
+              const panel = document.getElementById("liveScoreCardPanel");
+              if (panel) {
+                panel.style.display = "block";
+                panel.scrollIntoView({ behavior: "smooth", block: "start" });
+              }
+            };
+          })();
+          </script>
+          </body>'''
+
+          def read_any(p):
+              with open(p, "rb") as f:
+                  b = f.read()
+              for enc in ("utf-8", "utf-8-sig", "cp1252", "latin1"):
+                  try:
+                      return b.decode(enc)
+                  except UnicodeDecodeError:
+                      continue
+              return b.decode("utf-8", errors="replace")
+
+          count = 0
+          for root, _, files in os.walk("."):
+              if ".git" in root or ".github" in root:
+                  continue
+              for fn in files:
+                  if not fn.lower().endswith(".html"):
+                      continue
+                  if fn in ("index.html", "Wrong_Questions_Practice.html", "wrong_tracker_hook.html"):
+                      continue
+                  fp = os.path.join(root, fn)
+                  txt = read_any(fp)
+                  if "upgraded-quiz-ui-v3" not in txt and "</body>" in txt:
+                      new_txt = txt.replace("</body>", INJECT_SCRIPT, 1)
+                      with open(fp, "w", encoding="utf-8") as f:
+                          f.write(new_txt)
+                      count += 1
+          print("Upgraded HTML files:", count)
+          EOF
+
+      - name: Commit and push upgrades
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Add Index button, Submit button, Score Card, and Wrong Answer tracker"
+            git push
+          else
+            echo "No changes to commit."
+          fi
